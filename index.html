@@ -199,8 +199,17 @@
           <figcaption><strong>Tree creature</strong><small>Creatures &middot; Blender, ZBrush</small></figcaption>
         </figure>
         <figure class="work-card reveal">
-          <div class="work-media ph natural"><span>Image coming soon</span></div>
-          <figcaption><strong>Coming soon</strong><small>New piece</small></figcaption>
+          <div class="work-media natural viewer" data-model="models/necklace/necklace.glb" data-textures="models/necklace">
+            <canvas aria-label="3D view of the ram dagger necklace. Drag to spin, scroll to zoom."></canvas>
+            <span class="viewer-loading">Loading 3D</span>
+            <div class="viewer-modes" role="group" aria-label="View mode">
+              <button type="button" data-mode="tex" aria-pressed="true">Textured</button>
+              <button type="button" data-mode="wire" aria-pressed="false">Wireframe</button>
+            </div>
+            <span class="viewer-tris"></span>
+            <span class="viewer-hint">Drag to spin</span>
+          </div>
+          <figcaption><strong>Ram dagger necklace</strong><small>UGC accessory &middot; Blender, Substance Painter</small></figcaption>
         </figure>
         <figure class="work-card reveal wide-ph">
           <div class="work-media ph"><span>Image coming soon</span></div>
@@ -672,7 +681,7 @@
 
     // Pictures lean toward the mouse a little, like the angled game-menu panels.
     if (canHover && !reduce) {
-      document.querySelectorAll('.game-media, .portrait img, .work-media').forEach(el => {
+      document.querySelectorAll('.game-media, .portrait img, .work-media:not(.viewer)').forEach(el => {
         el.addEventListener('pointermove', e => {
           const r = el.getBoundingClientRect();
           const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
@@ -815,5 +824,7 @@
     // Keep the label honest if YouTube changes mute state on its own.
     setInterval(update, 1000);
   </script>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+  <script type="module" src="viewer.js"></script>
 </body>
 </html>

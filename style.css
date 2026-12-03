@@ -1655,3 +1655,38 @@ body, .bg, .topbar, .card-link, .step, .work-media, .game-media { transition: ba
 /* Back / next song buttons beside the volume */
 .skip { display: flex; gap: 2px; margin-left: 6px; }
 .skip svg { width: 15px; height: 15px; }
+
+/* 3D model viewer card (viewer.js): drag to spin, Textured / Wireframe buttons */
+.work-media.viewer {
+  background: radial-gradient(ellipse at 50% 40%, #2a2a2c, #111 75%);
+  cursor: grab;
+  touch-action: none;
+}
+.work-media.viewer:active { cursor: grabbing; }
+.viewer canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; }
+.viewer.ready canvas { opacity: 1; }
+.viewer-loading {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: var(--faint); font: 700 0.6rem/1 var(--display); letter-spacing: 0.2em; text-transform: uppercase;
+  pointer-events: none; transition: opacity 0.3s;
+}
+.viewer.ready .viewer-loading { opacity: 0; }
+.viewer-modes {
+  position: absolute; top: 10px; left: 10px; display: flex; gap: 4px; padding: 3px;
+  border-radius: 6px; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px);
+}
+.viewer-modes button {
+  border: 0; border-radius: 4px; padding: 6px 9px; background: transparent; color: #aaa; cursor: pointer;
+  font: 700 0.56rem/1 var(--display); letter-spacing: 0.14em; text-transform: uppercase;
+  transition: background-color 0.2s, color 0.2s;
+}
+.viewer-modes button:hover { color: #fff; }
+.viewer-modes button[aria-pressed="true"] { background: var(--red); color: #fff; }
+.viewer-tris, .viewer-hint {
+  position: absolute; bottom: 10px; color: rgba(255, 255, 255, 0.5); pointer-events: none;
+  font: 700 0.54rem/1 var(--display); letter-spacing: 0.16em; text-transform: uppercase;
+}
+.viewer-tris { left: 12px; }
+.viewer-hint { right: 12px; }
+:root[data-theme="light"] .work-media.viewer { background: radial-gradient(ellipse at 50% 40%, #f4f4f4, #c9c9c9 80%); }
+:root[data-theme="light"] .viewer-tris, :root[data-theme="light"] .viewer-hint { color: rgba(0, 0, 0, 0.5); }
