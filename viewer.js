@@ -21,6 +21,8 @@ async function start(box) {
   renderer.setPixelRatio(ratio(false));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
+  renderer.localClippingEnabled = true;    // for the scan-line wipe between Textured and Wireframe
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -35,7 +37,7 @@ async function start(box) {
   controls.enablePan = false;              // on in the big view only (right-drag, or two fingers)
   controls.screenSpacePanning = true;
   controls.enableZoom = false;             // the page scrolls over the small card; zoom in the big view
-  controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  controls.autoRotate = !calm;
   controls.autoRotateSpeed = 1.2;
   controls.addEventListener('start', () => { controls.autoRotate = false; });
 
@@ -60,23 +62,36 @@ async function start(box) {
     polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
   });
   const wireMat = new THREE.LineBasicMaterial({ color: 0xc4303a, transparent: true, opacity: 0.9 });
+  const glowMat = new THREE.MeshBasicMaterial({
+    color: 0xff4a55, transparent: true, opacity: 0, blending: THREE.AdditiveBlending,
+    depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+  });
+  // Scan line at height `scanY`: textured below it, wireframe above it, a glowing red band on it.
+  const texPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+  const wirePlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const bandLo = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const bandHi = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+  textured.clippingPlanes = [texPlane];
+  clay.clippingPlanes = wireMat.clippingPlanes = [wirePlane];
+  glowMat.clippingPlanes = [bandLo, bandHi];
 
   const gltf = await new GLTFLoader().loadAsync(box.dataset.model);
   const model = gltf.scene;
-  const meshes = [], wires = [];
+  const meshes = [];
   let tris = 0;
-  model.traverse(o => {
-    if (!o.isMesh) return;
-    meshes.push(o);
+  model.traverse(o => { if (o.isMesh) meshes.push(o); });
+  meshes.forEach(o => {
     o.material = textured;
     const g = o.geometry;
     tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
-    const w = new THREE.LineSegments(new THREE.WireframeGeometry(g), wireMat);
-    w.visible = false;
-    o.add(w);
-    wires.push(w);
+    const alt = new THREE.Mesh(g, clay);                 // wireframe copy: dark clay + red edges
+    alt.add(new THREE.LineSegments(new THREE.WireframeGeometry(g), wireMat));
+    o.add(alt);
+    o.add(new THREE.Mesh(g, glowMat));                   // the glowing scan band
   });
-  scene.add(model);
+  const pivot = new THREE.Group();                       // spins and scales the model for the intro
+  pivot.add(model);
+  scene.add(pivot);
 
   // Frame the model
   const bounds = new THREE.Box3().setFromObject(model);
@@ -92,14 +107,50 @@ async function start(box) {
   const fitDist = aspect => dist * Math.max(1, 1.1 / aspect);   // tall views back off so the wide necklace fits
   controls.update();
 
+  // Little tween helper, run from the render loop
+  const tweens = [];
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  function tween(ms, fn, ease = easeOut, delay = 0) {
+    return new Promise(done => tweens.push({ t0: performance.now() + delay, ms, fn, ease, done }));
+  }
+  function runTweens(now) {
+    for (let i = tweens.length - 1; i >= 0; i--) {
+      const tw = tweens[i], t = (now - tw.t0) / tw.ms;
+      if (t < 0) continue;
+      tw.fn(tw.ease(Math.min(t, 1)));
+      if (t >= 1) { tweens.splice(i, 1); tw.done(); }
+    }
+  }
+
+  const top = size.y * 0.56, bottom = -size.y * 0.56, band = size.y * 0.012;
+  let scanY = top, scanning = null;
+  function setScan(y) {
+    scanY = y;
+    texPlane.constant = y;
+    wirePlane.constant = -y;
+    bandLo.constant = -(y - band);
+    bandHi.constant = y + band;
+  }
+  // Sweep the scan line to `to` (top = all textured, bottom = all wireframe)
+  function scanTo(to, ms = 900) {
+    const from = scanY, id = {};
+    scanning = id;
+    if (calm) { setScan(to); return; }
+    tween(ms, k => {
+      if (scanning !== id) return;
+      setScan(from + (to - from) * k);
+      glowMat.opacity = Math.sin(Math.PI * k) * 0.9;
+    }, easeInOut);
+  }
+  setScan(top);
+
   const stat = box.querySelector('.viewer-tris');
   if (stat) stat.textContent = Math.round(tris).toLocaleString() + ' tris';
 
   // Textured / Wireframe buttons
   box.querySelectorAll('.viewer-modes button').forEach(btn => btn.addEventListener('click', () => {
-    const wire = btn.dataset.mode === 'wire';
-    meshes.forEach(m => { m.material = wire ? clay : textured; });
-    wires.forEach(w => { w.visible = wire; });
+    scanTo(btn.dataset.mode === 'wire' ? bottom : top);
     box.querySelectorAll('.viewer-modes button').forEach(b => b.setAttribute('aria-pressed', b === btn));
   }));
 
@@ -130,23 +181,48 @@ async function start(box) {
     const d = THREE.MathUtils.clamp(off.length() * f, controls.minDistance, controls.maxDistance);
     camera.position.copy(controls.target).add(off.setLength(d));
   }
-  function setOpen(on) {
-    if (on === open) return;
+  // The card grows from its spot on the page into the big view, and shrinks back on close.
+  let moving = false;
+  function flip(from, to, ms) {
+    const sx = from.width / to.width, sy = from.height / to.height;
+    return box.animate([
+      { transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${sx}, ${sy})` },
+      { transformOrigin: '0 0', transform: 'none' },
+    ], { duration: calm ? 0 : ms, easing: 'cubic-bezier(.2, .8, .2, 1)' }).finished;
+  }
+  async function setOpen(on) {
+    if (on === open || moving) return;
+    moving = true;
     open = on;
     if (on) {
+      const from = box.getBoundingClientRect();
       spot.style.cssText = `width:100%;aspect-ratio:${box.offsetWidth}/${box.offsetHeight}`;
       box.replaceWith(spot);
       overlay.prepend(box);
       overlay.hidden = false;
       requestAnimationFrame(() => overlay.classList.add('open'));
       document.documentElement.style.overflow = 'hidden';
+      settle(true);
+      const to = box.getBoundingClientRect();
+      const d = camera.position.distanceTo(controls.target);   // camera glides in as it opens
+      if (!calm) tween(700, k => zoom((d * (1.35 - 0.35 * k)) / camera.position.distanceTo(controls.target)));
+      await flip(from, to, 480);
     } else {
       overlay.classList.remove('open');
+      const from = box.getBoundingClientRect(), to = spot.getBoundingClientRect();
+      await box.animate([
+        { transformOrigin: '0 0', transform: 'none' },
+        { transformOrigin: '0 0', transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width}, ${to.height / from.height})` },
+      ], { duration: calm ? 0 : 380, easing: 'cubic-bezier(.4, 0, .2, 1)' }).finished;
       overlay.hidden = true;
       spot.replaceWith(box);
       document.documentElement.style.overflow = '';
       resetView();
+      settle(false);
     }
+    moving = false;
+  }
+  function settle(on) {
     box.classList.toggle('big', on);
     controls.enableZoom = on;
     controls.enablePan = on;
@@ -195,12 +271,27 @@ async function start(box) {
   // Only draw while the card is on screen
   let visible = true;
   new IntersectionObserver(e => { visible = e[e.length - 1].isIntersecting; }).observe(box);
-  renderer.setAnimationLoop(() => {
+  renderer.setAnimationLoop(now => {
     if (!visible && !open) return;
+    runTweens(performance.now());
     controls.update();
     const t = controls.target, lim = radius * 0.6;   // pan only a little way off the model
     if (t.length() > lim) { const back = t.clone().setLength(t.length() - lim); t.sub(back); camera.position.sub(back); }
     renderer.render(scene, camera);
   });
   box.classList.add('ready');
+
+  // Intro: the model spins in as a red wireframe, then the scan line paints the textures on
+  if (!calm) {
+    setScan(bottom);
+    pivot.scale.setScalar(0.6);
+    pivot.rotation.y = -Math.PI * 1.2;
+    await new Promise(go => {                             // wait until the card is properly on screen
+      const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { io.disconnect(); go(); } }, { threshold: 0.35 });
+      io.observe(box);
+    });
+    tween(1300, k => { pivot.scale.setScalar(0.6 + 0.4 * k); pivot.rotation.y = -Math.PI * 1.2 * (1 - k); });
+    await tween(1, () => {}, easeOut, 650);
+    scanTo(top, 1300);
+  }
 }
