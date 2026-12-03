@@ -32,6 +32,7 @@ async function start(box) {
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.enablePan = false;
+  controls.enableZoom = false;             // the page scrolls over the small card; zoom in the big view
   controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   controls.autoRotateSpeed = 1.2;
   controls.addEventListener('start', () => { controls.autoRotate = false; });
@@ -84,7 +85,7 @@ async function start(box) {
   const dist = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.68;
   camera.position.set(0, size.y * 0.1, dist);
   camera.near = dist / 100; camera.far = dist * 10; camera.updateProjectionMatrix();
-  controls.minDistance = dist * 0.3;
+  controls.minDistance = dist * 0.12;
   controls.maxDistance = dist * 2;
   controls.update();
 
@@ -98,6 +99,69 @@ async function start(box) {
     wires.forEach(w => { w.visible = wire; });
     box.querySelectorAll('.viewer-modes button').forEach(b => b.setAttribute('aria-pressed', b === btn));
   }));
+
+  // Click the card (without dragging) to open it big, where you can zoom in and out.
+  const homeDist = dist;
+  const spot = document.createElement('div');           // keeps the card's place while it is open
+  const overlay = document.createElement('div');
+  overlay.className = 'viewer-overlay';
+  overlay.hidden = true;
+  overlay.innerHTML = `
+    <div class="viewer-zoom" role="group" aria-label="Zoom">
+      <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+      <button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button>
+      <button type="button" data-zoom="reset" aria-label="Reset view">&#8634;</button>
+    </div>
+    <button type="button" class="viewer-close" aria-label="Close">&times;</button>`;
+  document.body.appendChild(overlay);
+  const hint = box.querySelector('.viewer-hint');
+  let down = null, open = false;
+
+  function zoom(f) {
+    const off = camera.position.clone().sub(controls.target);
+    const d = THREE.MathUtils.clamp(off.length() * f, controls.minDistance, controls.maxDistance);
+    camera.position.copy(controls.target).add(off.setLength(d));
+  }
+  function setOpen(on) {
+    if (on === open) return;
+    open = on;
+    if (on) {
+      spot.style.cssText = `width:100%;aspect-ratio:${box.offsetWidth}/${box.offsetHeight}`;
+      box.replaceWith(spot);
+      overlay.prepend(box);
+      overlay.hidden = false;
+      requestAnimationFrame(() => overlay.classList.add('open'));
+      document.documentElement.style.overflow = 'hidden';
+    } else {
+      overlay.classList.remove('open');
+      overlay.hidden = true;
+      spot.replaceWith(box);
+      document.documentElement.style.overflow = '';
+      zoom(homeDist / camera.position.distanceTo(controls.target));   // back to the normal framing
+    }
+    box.classList.toggle('big', on);
+    controls.enableZoom = on;
+    if (hint) hint.textContent = on ? 'Drag to spin · Scroll to zoom' : 'Click to expand';
+    resize();
+  }
+
+  canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  canvas.addEventListener('click', e => {
+    if (!open && down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) setOpen(true);
+  });
+  overlay.addEventListener('click', e => { if (e.target === overlay) setOpen(false); });
+  overlay.querySelector('.viewer-close').addEventListener('click', () => setOpen(false));
+  overlay.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
+    const z = b.dataset.zoom;
+    zoom(z === 'in' ? 0.8 : z === 'out' ? 1.25 : homeDist / camera.position.distanceTo(controls.target));
+  }));
+  addEventListener('keydown', e => {
+    if (!open) return;
+    if (e.key === 'Escape') setOpen(false);
+    else if (e.key === '+' || e.key === '=') zoom(0.8);
+    else if (e.key === '-') zoom(1.25);
+  });
+  if (hint) hint.textContent = 'Click to expand';
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;

@@ -1690,3 +1690,28 @@ body, .bg, .topbar, .card-link, .step, .work-media, .game-media { transition: ba
 .viewer-hint { right: 12px; }
 :root[data-theme="light"] .work-media.viewer { background: radial-gradient(ellipse at 50% 40%, #f4f4f4, #c9c9c9 80%); }
 :root[data-theme="light"] .viewer-tris, :root[data-theme="light"] .viewer-hint { color: rgba(0, 0, 0, 0.5); }
+
+/* Big 3D view: click the viewer card to open it, scroll or +/- to zoom */
+.viewer-overlay {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+  background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(8px);
+  opacity: 0; transition: opacity 0.25s;
+}
+.viewer-overlay.open { opacity: 1; }
+.viewer-overlay[hidden] { display: none; }
+.viewer-overlay .work-media.viewer.big {
+  width: min(94vw, 1200px); height: min(88svh, 900px); aspect-ratio: auto;
+  transform: none; border-color: rgba(196, 48, 58, 0.55);
+}
+.viewer-zoom {
+  position: absolute; right: calc(max(3vw, 50vw - 600px) + 12px); top: 50%; translate: 0 -50%;
+  display: flex; flex-direction: column; gap: 6px; z-index: 1;
+}
+.viewer-zoom button, .viewer-close {
+  width: 38px; height: 38px; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 8px;
+  background: rgba(0, 0, 0, 0.6); color: #ddd; font: 600 1.2rem/1 var(--display); cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.viewer-zoom button:hover, .viewer-close:hover { background: var(--red); border-color: var(--red); color: #fff; }
+.viewer-close { position: absolute; top: calc(max(6svh, 50svh - 450px) + 12px); right: calc(max(3vw, 50vw - 600px) + 12px); font-size: 1.5rem; z-index: 1; }
+:root[data-theme="light"] .viewer-overlay { background: rgba(243, 241, 240, 0.85); }
