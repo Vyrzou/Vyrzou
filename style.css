@@ -1719,3 +1719,5 @@ body, .bg, .topbar, .card-link, .step, .work-media, .game-media { transition: ba
 /* While the big 3D view is open, stop drawing the page behind it (no lag from animations under it) */
 html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
 @media (max-width: 600px) { .viewer.big .viewer-tris { display: none; } }
+/* Textured / Wireframe buttons only in the big view; the small card shows the wireframe on hover */
+.viewer:not(.big) .viewer-modes { display: none; }
