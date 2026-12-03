@@ -1673,7 +1673,7 @@ body, .bg, .topbar, .card-link, .step, .work-media, .game-media { transition: ba
 .viewer.ready .viewer-loading { opacity: 0; }
 .viewer-modes {
   position: absolute; top: 10px; left: 10px; display: flex; gap: 4px; padding: 3px;
-  border-radius: 6px; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px);
+  border-radius: 6px; background: rgba(0, 0, 0, 0.7);
 }
 .viewer-modes button {
   border: 0; border-radius: 4px; padding: 6px 9px; background: transparent; color: #aaa; cursor: pointer;
@@ -1694,7 +1694,7 @@ body, .bg, .topbar, .card-link, .step, .work-media, .game-media { transition: ba
 /* Big 3D view: click the viewer card to open it, scroll or +/- to zoom */
 .viewer-overlay {
   position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
-  background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(8px);
+  background: rgba(5, 5, 5, 0.96);
   opacity: 0; transition: opacity 0.25s;
 }
 .viewer-overlay.open { opacity: 1; }
@@ -1715,3 +1715,7 @@ body, .bg, .topbar, .card-link, .step, .work-media, .game-media { transition: ba
 .viewer-zoom button:hover, .viewer-close:hover { background: var(--red); border-color: var(--red); color: #fff; }
 .viewer-close { position: absolute; top: calc(max(6svh, 50svh - 450px) + 12px); right: calc(max(3vw, 50vw - 600px) + 12px); font-size: 1.5rem; z-index: 1; }
 :root[data-theme="light"] .viewer-overlay { background: rgba(243, 241, 240, 0.85); }
+
+/* While the big 3D view is open, stop drawing the page behind it (no lag from animations under it) */
+html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
+@media (max-width: 600px) { .viewer.big .viewer-tris { display: none; } }

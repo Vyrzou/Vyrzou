@@ -17,7 +17,8 @@ async function start(box) {
   const dir = box.dataset.textures;
   const canvas = box.querySelector('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const ratio = big => Math.min(devicePixelRatio, big ? 1.5 : 2);   // the big view has 4x the pixels
+  renderer.setPixelRatio(ratio(false));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
@@ -31,7 +32,8 @@ async function start(box) {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.001, 100);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
-  controls.enablePan = false;
+  controls.enablePan = false;              // on in the big view only (right-drag, or two fingers)
+  controls.screenSpacePanning = true;
   controls.enableZoom = false;             // the page scrolls over the small card; zoom in the big view
   controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   controls.autoRotateSpeed = 1.2;
@@ -87,6 +89,7 @@ async function start(box) {
   camera.near = dist / 100; camera.far = dist * 10; camera.updateProjectionMatrix();
   controls.minDistance = dist * 0.12;
   controls.maxDistance = dist * 2;
+  const fitDist = aspect => dist * Math.max(1, 1.1 / aspect);   // tall views back off so the wide necklace fits
   controls.update();
 
   const stat = box.querySelector('.viewer-tris');
@@ -101,7 +104,7 @@ async function start(box) {
   }));
 
   // Click the card (without dragging) to open it big, where you can zoom in and out.
-  const homeDist = dist;
+  let homeDist = dist;
   const spot = document.createElement('div');           // keeps the card's place while it is open
   const overlay = document.createElement('div');
   overlay.className = 'viewer-overlay';
@@ -117,6 +120,11 @@ async function start(box) {
   const hint = box.querySelector('.viewer-hint');
   let down = null, open = false;
 
+  function resetView() {
+    camera.position.sub(controls.target);
+    controls.target.set(0, 0, 0);
+    zoom(homeDist / camera.position.length());
+  }
   function zoom(f) {
     const off = camera.position.clone().sub(controls.target);
     const d = THREE.MathUtils.clamp(off.length() * f, controls.minDistance, controls.maxDistance);
@@ -137,11 +145,14 @@ async function start(box) {
       overlay.hidden = true;
       spot.replaceWith(box);
       document.documentElement.style.overflow = '';
-      zoom(homeDist / camera.position.distanceTo(controls.target));   // back to the normal framing
+      resetView();
     }
     box.classList.toggle('big', on);
     controls.enableZoom = on;
-    if (hint) hint.textContent = on ? 'Drag to spin · Scroll to zoom' : 'Click to expand';
+    controls.enablePan = on;
+    document.documentElement.classList.toggle('viewer-open', on);
+    renderer.setPixelRatio(ratio(on));
+    if (hint) hint.textContent = on ? 'Drag to spin · Right-drag to pan · Scroll to zoom' : 'Click to expand';
     resize();
   }
 
@@ -153,7 +164,7 @@ async function start(box) {
   overlay.querySelector('.viewer-close').addEventListener('click', () => setOpen(false));
   overlay.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
     const z = b.dataset.zoom;
-    zoom(z === 'in' ? 0.8 : z === 'out' ? 1.25 : homeDist / camera.position.distanceTo(controls.target));
+    if (z === 'reset') resetView(); else zoom(z === 'in' ? 0.8 : 1.25);
   }));
   addEventListener('keydown', e => {
     if (!open) return;
@@ -168,6 +179,14 @@ async function start(box) {
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    const fit = fitDist(camera.aspect);
+    if (Math.abs(fit - homeDist) > 1e-9) {     // keep the same zoom level relative to the new framing
+      const off = camera.position.clone().sub(controls.target);
+      camera.position.copy(controls.target).add(off.multiplyScalar(fit / homeDist));
+      homeDist = fit;
+      controls.minDistance = fit * 0.12; controls.maxDistance = fit * 2;
+      camera.far = fit * 10;
+    }
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(canvas);
@@ -175,10 +194,12 @@ async function start(box) {
 
   // Only draw while the card is on screen
   let visible = true;
-  new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(box);
+  new IntersectionObserver(e => { visible = e[e.length - 1].isIntersecting; }).observe(box);
   renderer.setAnimationLoop(() => {
-    if (!visible) return;
+    if (!visible && !open) return;
     controls.update();
+    const t = controls.target, lim = radius * 0.6;   // pan only a little way off the model
+    if (t.length() > lim) { const back = t.clone().setLength(t.length() - lim); t.sub(back); camera.position.sub(back); }
     renderer.render(scene, camera);
   });
   box.classList.add('ready');
