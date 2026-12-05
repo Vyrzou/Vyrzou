@@ -1726,8 +1726,8 @@ html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
 /* ---------- Thorny vines down both page edges ----------
    Fixed behind the content. --grow (0..1, set from scroll position) moves the bottom of a soft
    mask down, so the vines draw themselves downward as you scroll, and drift up a little. */
-:root { --grow: 0; --vine-img: url("vine-white.webp"); --vine-opacity: 0.34; }
-:root[data-theme="light"] { --vine-img: url("vine-dark.webp"); --vine-opacity: 0.24; }
+:root { --grow: 0; --vine-img: url("vine-white.webp"); --vine-opacity: 0.42; --glow-opacity: 0.5; }
+:root[data-theme="light"] { --vine-img: url("vine-dark.webp"); --vine-opacity: 0.24; --glow-opacity: 0.1; }
 .vine {
   --reveal: calc(40% + var(--grow) * 80%);
   position: fixed;
@@ -1736,14 +1736,27 @@ html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
   height: 100svh;
   aspect-ratio: 1024 / 1536;
   max-width: 46vw;
-  background: var(--vine-img) center top / contain no-repeat;
-  opacity: var(--vine-opacity);
   pointer-events: none;
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--reveal) - 14%), transparent var(--reveal));
           mask-image: linear-gradient(to bottom, #000 calc(var(--reveal) - 14%), transparent var(--reveal));
   transform: translateY(calc(var(--grow) * -4svh)) rotate(calc(var(--grow) * 3deg));
   will-change: transform;
 }
+/* ::before = the line art, ::after = a soft red glow around it that slowly breathes */
+.vine::before, .vine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--vine-img) center top / contain no-repeat;
+  opacity: var(--vine-opacity);
+}
+.vine::after {
+  background-image: url("vine-glow.webp?v=2");
+  opacity: var(--glow-opacity);
+  animation: vine-glow 7s ease-in-out infinite alternate;
+}
+.vine-right::after { animation-delay: -3.5s; }
+@keyframes vine-glow { from { opacity: calc(var(--glow-opacity) * 0.45); } to { opacity: var(--glow-opacity); } }
 .vine-left { left: -12svh; transform-origin: 0 0; }
 /* Right one is mirrored and grows a beat behind the left so they don't look stamped */
 .vine-right {
@@ -1752,12 +1765,15 @@ html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
   transform-origin: 50% 0; /* flip in place; an edge origin would flip it off screen */
   transform: scaleX(-1) translateY(calc(var(--grow) * -4svh)) rotate(calc(var(--grow) * 3deg));
 }
+/* Dust embers canvas: full screen, behind the content, above the vines */
+.embers { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
 @media (max-width: 760px) {
-  .vine { --vine-opacity: 0.16; max-width: 60vw; }
+  .vine { --vine-opacity: 0.16; --glow-opacity: 0.25; max-width: 60vw; }
   .vine-left { left: -22vw; }
   .vine-right { right: -22vw; }
 }
 @media (prefers-reduced-motion: reduce) {
   .vine { -webkit-mask-image: none; mask-image: none; transform: none; }
+  .vine::after { animation: none; }
   .vine-right { transform: scaleX(-1); }
 }

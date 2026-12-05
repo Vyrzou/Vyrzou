@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
   <script>try { if (localStorage.getItem('vyrzou-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
-  <link rel="stylesheet" href="style.css?v=46">
+  <link rel="stylesheet" href="style.css?v=47">
 </head>
 <body>
   <!-- Plain near-black page with one faint red light at the top. -->
@@ -35,6 +35,8 @@
        They grow downward as you scroll: --grow goes from 0 at the top of the page to 1 at the bottom. -->
   <div class="vine vine-left" aria-hidden="true"></div>
   <div class="vine vine-right" aria-hidden="true"></div>
+  <!-- Tiny drifting dust embers (sprites in embers.webp, made in ChatGPT). Drawn behind the content. -->
+  <canvas class="embers" aria-hidden="true"></canvas>
   <script>
     (function () {
       var root = document.documentElement, queued = false;
@@ -48,6 +50,74 @@
       addEventListener('resize', ask);
       addEventListener('load', ask);
       update();
+    })();
+  </script>
+  <script>
+    // Dust embers: a few dozen tiny glowing specks that float up and sway, fade in and out,
+    // and shift a little with scrolling for depth. Off for visitors who ask for reduced motion.
+    (function () {
+      var cv = document.querySelector('.embers');
+      if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (cv) cv.remove(); return; }
+      var ctx = cv.getContext('2d'), root = document.documentElement;
+      var sheet = new Image(); sheet.src = 'embers.webp?v=1';
+      // Atlas cells (4x4, 96px): round specks, long sparks, soft bokeh motes, pinpoints
+      var KINDS = [
+        { cells: [0, 1, 5, 6, 9, 12, 13], min: 12, max: 22, weight: 0.46, alpha: [0.55, 1] },
+        { cells: [3, 11, 14],             min: 9, max: 14, weight: 0.30, alpha: [0.6, 1] },
+        { cells: [2, 7, 8, 15],           min: 18, max: 28, weight: 0.17, alpha: [0.5, 0.9] },
+        { cells: [4, 10],                 min: 34, max: 60, weight: 0.07, alpha: [0.18, 0.35], slow: true }
+      ];
+      var W, H, parts = [], last = 0, lastY = scrollY;
+      function resize() {
+        var dpr = Math.min(devicePixelRatio || 1, 1.5);
+        W = innerWidth; H = innerHeight;
+        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var want = Math.round(Math.max(18, Math.min(64, W * H / 24000)));
+        while (parts.length < want) parts.push(spawn({}, true));
+        parts.length = want;
+      }
+      function pick() {
+        var r = Math.random();
+        for (var i = 0; i < KINDS.length; i++) { if ((r -= KINDS[i].weight) <= 0) return KINDS[i]; }
+        return KINDS[0];
+      }
+      function spawn(p, anywhere) {
+        var k = pick(), rnd = Math.random;
+        p.cell = k.cells[rnd() * k.cells.length | 0];
+        p.size = k.min + rnd() * (k.max - k.min);
+        p.alpha = k.alpha[0] + rnd() * (k.alpha[1] - k.alpha[0]);
+        p.x = rnd() * W;
+        p.y = anywhere ? rnd() * H : H + 30;
+        p.rise = (7 + rnd() * 18) * (k.slow ? 0.4 : 1);   // px per second, upward
+        p.depth = k.slow ? 0.12 : 0.25 + rnd() * 0.25;    // how much scrolling moves it
+        p.sway = 6 + rnd() * 18; p.swaySpeed = 0.25 + rnd() * 0.5; p.phase = rnd() * 6.283;
+        p.twinkle = 1 + rnd() * 2.5;
+        p.age = anywhere ? rnd() * 6 : 0; p.life = 9 + rnd() * 12;
+        return p;
+      }
+      function frame(t) {
+        requestAnimationFrame(frame);
+        var dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+        var dy = scrollY - lastY; lastY = scrollY;
+        if (document.hidden || root.classList.contains('viewer-open') || !sheet.complete) return;
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalCompositeOperation = root.dataset.theme === 'light' ? 'source-over' : 'lighter';
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i];
+          p.age += dt;
+          p.y -= p.rise * dt + dy * p.depth;
+          if (p.age > p.life || p.y < -60 || p.y > H + 80) { spawn(p, false); continue; }
+          var fade = Math.min(1, p.age / 1.6, (p.life - p.age) / 2.2);
+          var flick = 0.78 + 0.22 * Math.sin(t * 0.001 * p.twinkle + p.phase);
+          var x = p.x + Math.sin(p.phase + p.age * p.swaySpeed) * p.sway, s = p.size;
+          ctx.globalAlpha = Math.max(0, p.alpha * fade * flick);
+          ctx.drawImage(sheet, (p.cell % 4) * 96, (p.cell >> 2) * 96, 96, 96, x - s / 2, p.y - s / 2, s, s);
+        }
+      }
+      addEventListener('resize', resize);
+      resize();
+      requestAnimationFrame(frame);
     })();
   </script>
 
