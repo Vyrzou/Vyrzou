@@ -35,7 +35,7 @@
        They grow downward as you scroll: --grow goes from 0 at the top of the page to 1 at the bottom. -->
   <div class="vine vine-left" aria-hidden="true"></div>
   <div class="vine vine-right" aria-hidden="true"></div>
-  <!-- Tiny drifting dust embers (sprites in embers.webp, made in ChatGPT). Drawn behind the content. -->
+  <!-- Tiny drifting dust (white in dark mode, black in light mode; sprites in dust-white/dust-dark.webp). Behind the content. -->
   <canvas class="embers" aria-hidden="true"></canvas>
   <script>
     (function () {
@@ -53,18 +53,18 @@
     })();
   </script>
   <script>
-    // Dust embers: a few dozen tiny glowing specks that float up and sway, fade in and out,
+    // Dust: a few dozen tiny soft specks that float up and sway, fade in and out,
     // and shift a little with scrolling for depth. Off for visitors who ask for reduced motion.
     (function () {
       var cv = document.querySelector('.embers');
       if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (cv) cv.remove(); return; }
       var ctx = cv.getContext('2d'), root = document.documentElement;
-      var sheet = new Image(); sheet.src = 'embers.webp?v=1';
-      // Atlas cells (4x4, 96px): round specks, long sparks, soft bokeh motes, pinpoints
+      var white = new Image(), dark = new Image();
+      white.src = 'dust-white.webp?v=1'; dark.src = 'dust-dark.webp?v=1';
+      // Atlas cells (4x4, 96px): round specks, pinpoints, soft out-of-focus motes (the stretched sparks 2, 7, 8, 15 are left out)
       var KINDS = [
-        { cells: [0, 1, 5, 6, 9, 12, 13], min: 12, max: 22, weight: 0.46, alpha: [0.55, 1] },
-        { cells: [3, 11, 14],             min: 9, max: 14, weight: 0.30, alpha: [0.6, 1] },
-        { cells: [2, 7, 8, 15],           min: 18, max: 28, weight: 0.17, alpha: [0.5, 0.9] },
+        { cells: [0, 1, 5, 6, 9, 12, 13], min: 12, max: 22, weight: 0.56, alpha: [0.5, 0.95] },
+        { cells: [3, 11, 14],             min: 9, max: 14, weight: 0.37, alpha: [0.6, 1] },
         { cells: [4, 10],                 min: 34, max: 60, weight: 0.07, alpha: [0.18, 0.35], slow: true }
       ];
       var W, H, parts = [], last = 0, lastY = scrollY;
@@ -100,9 +100,10 @@
         requestAnimationFrame(frame);
         var dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
         var dy = scrollY - lastY; lastY = scrollY;
+        var light = root.dataset.theme === 'light', sheet = light ? dark : white;
         if (document.hidden || root.classList.contains('viewer-open') || !sheet.complete) return;
         ctx.clearRect(0, 0, W, H);
-        ctx.globalCompositeOperation = root.dataset.theme === 'light' ? 'source-over' : 'lighter';
+        ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
         for (var i = 0; i < parts.length; i++) {
           var p = parts[i];
           p.age += dt;
