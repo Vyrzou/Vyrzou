@@ -1130,15 +1130,15 @@ img, video {
 
 /* Italic serif accent word inside the big titles, in red */
 h2 em, .lead em {
-  font-family: "Instrument Serif", Georgia, serif;
-  font-style: italic;
+  font-family: Italianno, "Instrument Serif", Georgia, serif;
+  font-style: normal; /* Italianno is already a slanted script */
   font-weight: 400;
   text-transform: none;
   letter-spacing: 0;
   color: var(--red);
 }
-h2 em { font-size: 1.12em; line-height: 0.9; }
-.lead em { color: #e6e6e6; font-size: 1.18em; }
+h2 em { font-size: 1.55em; line-height: 0.7; margin-left: 0.04em; }
+.lead em { color: #e6e6e6; font-size: 1.6em; line-height: 0.8; }
 h2.big { font-size: clamp(2.6rem, 8vw, 5.2rem); }
 
 /* ---------- Intro ---------- */
