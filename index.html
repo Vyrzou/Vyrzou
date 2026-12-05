@@ -25,11 +25,31 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
   <script>try { if (localStorage.getItem('vyrzou-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
-  <link rel="stylesheet" href="style.css?v=44">
+  <link rel="stylesheet" href="style.css?v=46">
 </head>
 <body>
   <!-- Plain near-black page with one faint red light at the top. -->
   <div class="bg" aria-hidden="true"></div>
+
+  <!-- Thorny vines down both page edges (white in dark mode, black in light mode).
+       They grow downward as you scroll: --grow goes from 0 at the top of the page to 1 at the bottom. -->
+  <div class="vine vine-left" aria-hidden="true"></div>
+  <div class="vine vine-right" aria-hidden="true"></div>
+  <script>
+    (function () {
+      var root = document.documentElement, queued = false;
+      function update() {
+        queued = false;
+        var max = root.scrollHeight - innerHeight;
+        root.style.setProperty('--grow', max > 0 ? Math.min(1, Math.max(0, scrollY / max)).toFixed(4) : 1);
+      }
+      function ask() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+      addEventListener('scroll', ask, { passive: true });
+      addEventListener('resize', ask);
+      addEventListener('load', ask);
+      update();
+    })();
+  </script>
 
   <!-- Short intro: ram logo, name and a loading line. Shows once per visit. -->
   <div class="intro" id="intro" aria-hidden="true">

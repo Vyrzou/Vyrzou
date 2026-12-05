@@ -1721,3 +1721,43 @@ html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
 @media (max-width: 600px) { .viewer.big .viewer-tris { display: none; } }
 /* Textured / Wireframe buttons only in the big view; the small card shows the wireframe on hover */
 .viewer:not(.big) .viewer-modes { display: none; }
+
+
+/* ---------- Thorny vines down both page edges ----------
+   Fixed behind the content. --grow (0..1, set from scroll position) moves the bottom of a soft
+   mask down, so the vines draw themselves downward as you scroll, and drift up a little. */
+:root { --grow: 0; --vine-img: url("vine-white.webp"); --vine-opacity: 0.34; }
+:root[data-theme="light"] { --vine-img: url("vine-dark.webp"); --vine-opacity: 0.24; }
+.vine {
+  --reveal: calc(40% + var(--grow) * 80%);
+  position: fixed;
+  top: 2svh;
+  z-index: 0;
+  height: 100svh;
+  aspect-ratio: 1024 / 1536;
+  max-width: 46vw;
+  background: var(--vine-img) center top / contain no-repeat;
+  opacity: var(--vine-opacity);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--reveal) - 14%), transparent var(--reveal));
+          mask-image: linear-gradient(to bottom, #000 calc(var(--reveal) - 14%), transparent var(--reveal));
+  transform: translateY(calc(var(--grow) * -4svh)) rotate(calc(var(--grow) * 3deg));
+  will-change: transform;
+}
+.vine-left { left: -12svh; transform-origin: 0 0; }
+/* Right one is mirrored and grows a beat behind the left so they don't look stamped */
+.vine-right {
+  --reveal: calc(30% + var(--grow) * 90%);
+  right: -12svh;
+  transform-origin: 50% 0; /* flip in place; an edge origin would flip it off screen */
+  transform: scaleX(-1) translateY(calc(var(--grow) * -4svh)) rotate(calc(var(--grow) * 3deg));
+}
+@media (max-width: 760px) {
+  .vine { --vine-opacity: 0.16; max-width: 60vw; }
+  .vine-left { left: -22vw; }
+  .vine-right { right: -22vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vine { -webkit-mask-image: none; mask-image: none; transform: none; }
+  .vine-right { transform: scaleX(-1); }
+}
