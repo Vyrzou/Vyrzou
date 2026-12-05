@@ -9,7 +9,7 @@
   --red-soft: rgba(196, 48, 58, 0.35);
   --radius: 10px;
   --wrap: 1080px;
-  --display: Alegreya, Georgia, serif;
+  --display: Montserrat, Inter, system-ui, sans-serif;
   /* Glassy game-menu panel */
   --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
   --edge: rgba(255, 255, 255, 0.1);
@@ -24,7 +24,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: Alegreya, Georgia, serif;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   line-height: 1.6;
   overflow-x: hidden;
 }
@@ -1130,7 +1130,7 @@ img, video {
 
 /* Italic serif accent word inside the big titles, in red */
 h2 em, .lead em {
-  font-family: Alegreya, Georgia, serif;
+  font-family: "Instrument Serif", Georgia, serif;
   font-style: italic;
   font-weight: 400;
   text-transform: none;
