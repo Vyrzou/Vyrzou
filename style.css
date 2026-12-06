@@ -1777,3 +1777,59 @@ html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
   .vine::after { animation: none; }
   .vine-right { transform: scaleX(-1); }
 }
+
+/* ---------- Engraved frames (catalogue-sheet look) ---------- */
+:root { --frame: rgba(214, 210, 204, 0.7); --frame-line: rgba(214, 210, 204, 0.2); }
+:root[data-theme="light"] { --frame: rgba(40, 36, 34, 0.6); --frame-line: rgba(40, 36, 34, 0.22); }
+
+.frame { position: absolute; inset: -44px -40px -36px; pointer-events: none; z-index: 0; }
+/* hairline box: sides + bottom, the top is drawn by the title row */
+.frame::before {
+  content: ""; position: absolute; inset: 0;
+  border: 1px solid var(--frame-line); border-top: 0;
+}
+.frame-title {
+  position: absolute; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; gap: 18px;
+  transform: translateY(-50%);
+  color: var(--frame);
+  font-family: Cinzel, Georgia, serif; font-weight: 400;
+  font-size: 0.92rem; letter-spacing: 0.42em; text-transform: uppercase;
+  white-space: nowrap;
+}
+.frame-title::before, .frame-title::after {
+  content: ""; flex: 1; height: 1px;
+  background: linear-gradient(var(--frame), var(--frame)) no-repeat,
+              linear-gradient(var(--frame-line), var(--frame-line)) no-repeat;
+  background-size: 44px 1px, 100% 1px;
+}
+/* brighter short rule next to the title, like the reference sheet */
+.frame-title::before { background-position: right 0 top 0, 0 0; margin-right: 0.42em; } /* balances the letter-spacing after the last letter */
+.frame-title::after { background-position: left 0 top 0, 0 0; }
+
+.fc {
+  position: absolute; width: 92px; height: 84px; z-index: 1;
+  background: var(--frame);
+  -webkit-mask: url(ui/corner.webp) 0 0 / contain no-repeat;
+          mask: url(ui/corner.webp) 0 0 / contain no-repeat;
+}
+.fc.tl { top: -13px; left: -6px; }
+.fc.tr { top: -13px; right: -6px; transform: scaleX(-1); }
+.fc.bl { bottom: -13px; left: -6px; transform: scaleY(-1); }
+.fc.br { bottom: -13px; right: -6px; transform: scale(-1); }
+
+.spark {
+  position: absolute; right: 26px; bottom: 26px; width: 30px; height: 30px; opacity: 0.45;
+  background: var(--frame);
+  -webkit-mask: url(ui/sparkle.webp) center / contain no-repeat;
+          mask: url(ui/sparkle.webp) center / contain no-repeat;
+}
+
+@media (max-width: 760px) {
+  .frame { inset: -34px -10px -24px; }
+  .frame-title { font-size: 0.7rem; letter-spacing: 0.3em; gap: 10px; }
+  .fc { width: 60px; height: 55px; }
+  .fc.tl, .fc.tr { top: -9px; } .fc.bl, .fc.br { bottom: -9px; }
+  .fc.tl, .fc.bl { left: -4px; } .fc.tr, .fc.br { right: -4px; }
+  .spark { display: none; }
+}
