@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&family=Italianno&family=Cinzel:wght@400;500&display=swap" rel="stylesheet">
   <script>try { if (localStorage.getItem('vyrzou-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
-  <link rel="stylesheet" href="style.css?v=52">
+  <link rel="stylesheet" href="style.css?v=53">
 </head>
 <body>
   <!-- Plain near-black page with one faint red light at the top. -->
@@ -35,7 +35,7 @@
        They burn in downward as you scroll (a hot glowing front runs down the thorns): --grow goes from 0 at the top of the page to 1 at the bottom. A light sheen sweeps over them now and then. -->
   <div class="vine vine-left" aria-hidden="true"><i class="vine-burn"></i><i class="vine-sheen"></i></div>
   <div class="vine vine-right" aria-hidden="true"><i class="vine-burn"></i><i class="vine-sheen"></i></div>
-  <!-- Tiny drifting dust (white in dark mode, black in light mode; sprites in dust-white/dust-dark.webp). Behind the content. -->
+  <!-- Floating ash dust: grey specks and tumbling flakes on a slow gusting wind. Drawn in the script below. Behind the content. -->
   <canvas class="embers" aria-hidden="true"></canvas>
   <script>
     (function () {
@@ -53,19 +53,26 @@
     })();
   </script>
   <script>
-    // Dust: a few dozen tiny soft specks that float up and sway, fade in and out,
-    // and shift a little with scrolling for depth. Off for visitors who ask for reduced motion.
+    // Ash dust, grey and charcoal not white (like "dust particles and ashes floating" stock footage): lots of tiny grey specks at
+    // three depths, a few big soft out-of-focus flakes close to the eye, lumpy flakes that tumble, all
+    // drifting on a slow wind that gusts and changes direction. Far specks move least, near ones most,
+    // and scrolling shifts them by depth. Off for visitors who ask for reduced motion.
     (function () {
       var cv = document.querySelector('.embers');
       if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (cv) cv.remove(); return; }
-      var ctx = cv.getContext('2d'), root = document.documentElement;
-      var white = new Image(), dark = new Image();
-      white.src = 'dust-white.webp?v=1'; dark.src = 'dust-dark.webp?v=1';
-      // Atlas cells (4x4, 96px): round specks, pinpoints, soft out-of-focus motes (the stretched sparks 2, 7, 8, 15 are left out)
-      var KINDS = [
-        { cells: [0, 1, 5, 6, 9, 12, 13], min: 12, max: 22, weight: 0.56, alpha: [0.5, 0.95] },
-        { cells: [3, 11, 14],             min: 9, max: 14, weight: 0.37, alpha: [0.6, 1] },
-        { cells: [4, 10],                 min: 34, max: 60, weight: 0.07, alpha: [0.18, 0.35], slow: true }
+      var ctx = cv.getContext('2d'), root = document.documentElement, rnd = Math.random;
+      // soft out-of-focus blob for the near flakes, one per theme
+      function blob(c) {
+        var b = document.createElement('canvas'); b.width = b.height = 48;
+        var g = b.getContext('2d'), r = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+        r.addColorStop(0, 'rgba(' + c + ',0.9)'); r.addColorStop(0.45, 'rgba(' + c + ',0.45)'); r.addColorStop(1, 'rgba(' + c + ',0)');
+        g.fillStyle = r; g.fillRect(0, 0, 48, 48); return b;
+      }
+      var blobDark = blob('150,146,141'), blobLight = blob('40,36,34');
+      var LAYERS = [
+        { w: 0.58, size: [0.9, 1.6],  alpha: [0.35, 0.7], speed: 0.35, depth: 0.08 },  // far: pinpricks
+        { w: 0.34, size: [1.5, 3],    alpha: [0.6, 0.95],  speed: 0.7,  depth: 0.22, flake: true },  // mid: ash flakes
+        { w: 0.08, size: [5, 12],     alpha: [0.25, 0.45], speed: 1.4,  depth: 0.5,  soft: true }    // near: out of focus
       ];
       var W, H, parts = [], last = 0, lastY = scrollY;
       function resize() {
@@ -73,48 +80,72 @@
         W = innerWidth; H = innerHeight;
         cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        var want = Math.round(Math.max(18, Math.min(64, W * H / 24000)));
+        var want = Math.round(Math.max(40, Math.min(150, W * H / 9000)));
         while (parts.length < want) parts.push(spawn({}, true));
         parts.length = want;
       }
-      function pick() {
-        var r = Math.random();
-        for (var i = 0; i < KINDS.length; i++) { if ((r -= KINDS[i].weight) <= 0) return KINDS[i]; }
-        return KINDS[0];
-      }
+      function layer() { var r = rnd(); for (var i = 0; i < LAYERS.length; i++) if ((r -= LAYERS[i].w) <= 0) return LAYERS[i]; return LAYERS[0]; }
       function spawn(p, anywhere) {
-        var k = pick(), rnd = Math.random;
-        p.cell = k.cells[rnd() * k.cells.length | 0];
-        p.size = k.min + rnd() * (k.max - k.min);
-        p.alpha = k.alpha[0] + rnd() * (k.alpha[1] - k.alpha[0]);
-        p.x = rnd() * W;
-        p.y = anywhere ? rnd() * H : H + 30;
-        p.rise = (7 + rnd() * 18) * (k.slow ? 0.4 : 1);   // px per second, upward
-        p.depth = k.slow ? 0.12 : 0.25 + rnd() * 0.25;    // how much scrolling moves it
-        p.sway = 6 + rnd() * 18; p.swaySpeed = 0.25 + rnd() * 0.5; p.phase = rnd() * 6.283;
-        p.twinkle = 1 + rnd() * 2.5;
-        p.age = anywhere ? rnd() * 6 : 0; p.life = 9 + rnd() * 12;
+        var L = layer(); p.L = L;
+        p.size = L.size[0] + rnd() * (L.size[1] - L.size[0]);
+        p.alpha = L.alpha[0] + rnd() * (L.alpha[1] - L.alpha[0]);
+        p.pts = []; for (var i = 0, n = 5 + (rnd() * 3 | 0); i < n; i++) p.pts.push(0.5 + rnd() * 0.65);
+        p.long = L.flake && rnd() < 0.35 ? 1.8 + rnd() * 1.2 : 1;   // some flakes are slivers
+        p.x = rnd() * W; p.y = rnd() * H;
+        if (!anywhere) { p.age = 0; } else p.age = rnd() * 12;
+        p.life = 12 + rnd() * 18;
+        p.vx = 0; p.vy = 0; p.ph = rnd() * 6.283;
+        p.rot = rnd() * 6.283; p.spin = (rnd() - 0.5) * 2.2; p.tumble = 0.5 + rnd() * 2;
+        p.g = 105 + rnd() * 70; p.dark = 70 + rnd() * 40; // ash greys: a lighter and a darker side
         return p;
+      }
+      function wind(s) { // slow wind that gusts and swings around
+        return [Math.sin(s * 0.11) * 10 + Math.sin(s * 0.37 + 1.3) * 7 + Math.max(0, Math.sin(s * 0.06)) * 14,
+                Math.sin(s * 0.09 + 2.1) * 5 + 3];
       }
       function frame(t) {
         requestAnimationFrame(frame);
         var dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
         var dy = scrollY - lastY; lastY = scrollY;
-        var light = root.dataset.theme === 'light', sheet = light ? dark : white;
-        if (document.hidden || root.classList.contains('viewer-open') || !sheet.complete) return;
+        if (document.hidden || root.classList.contains('viewer-open')) return;
+        var light = root.dataset.theme === 'light', s = t * 0.001, wv = wind(s), b = light ? blobLight : blobDark;
         ctx.clearRect(0, 0, W, H);
-        ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
         for (var i = 0; i < parts.length; i++) {
-          var p = parts[i];
+          var p = parts[i], L = p.L;
           p.age += dt;
-          p.y -= p.rise * dt + dy * p.depth;
-          if (p.age > p.life || p.y < -60 || p.y > H + 80) { spawn(p, false); continue; }
-          var fade = Math.min(1, p.age / 1.6, (p.life - p.age) / 2.2);
-          var flick = 0.78 + 0.22 * Math.sin(t * 0.001 * p.twinkle + p.phase);
-          var x = p.x + Math.sin(p.phase + p.age * p.swaySpeed) * p.sway, s = p.size;
-          ctx.globalAlpha = Math.max(0, p.alpha * fade * flick);
-          ctx.drawImage(sheet, (p.cell % 4) * 96, (p.cell >> 2) * 96, 96, 96, x - s / 2, p.y - s / 2, s, s);
+          // each speck eases toward the wind (scaled by depth) plus its own little wander
+          var tx = wv[0] * L.speed + Math.sin(s * 0.5 + p.ph) * 4, ty = wv[1] * L.speed + Math.cos(s * 0.4 + p.ph * 1.7) * 3;
+          p.vx += (tx - p.vx) * Math.min(1, dt * 0.8); p.vy += (ty - p.vy) * Math.min(1, dt * 0.8);
+          p.x += p.vx * dt; p.y += p.vy * dt - dy * L.depth;
+          p.rot += p.spin * dt;
+          if (p.x < -30) p.x += W + 60; else if (p.x > W + 30) p.x -= W + 60;
+          if (p.y < -30) p.y += H + 60; else if (p.y > H + 30) p.y -= H + 60;
+          if (p.age > p.life) { spawn(p, false); continue; }
+          var fade = Math.min(1, p.age / 3, (p.life - p.age) / 3);
+          ctx.globalAlpha = Math.max(0, p.alpha * fade * (light ? 0.75 : 1));
+          var r = p.size;
+          if (L.soft) {
+            var fl = 0.5 + 0.5 * Math.abs(Math.cos(s * p.tumble * 0.5 + p.ph));
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, fl);
+            ctx.drawImage(b, -r * 1.6, -r * 1.6, r * 3.2, r * 3.2); ctx.restore();
+          } else if (!L.flake) {
+            var gg = light ? 255 - p.g : p.g;
+            ctx.fillStyle = 'rgb(' + (gg | 0) + ',' + (gg | 0) + ',' + (gg * 0.97 | 0) + ')';
+            ctx.fillRect(p.x - r / 2, p.y - r / 2, r, r);
+          } else {
+            var fc = Math.cos(s * p.tumble + p.ph), side = fc > 0 ? p.g + 40 : p.dark;   // flipping flake shows its other side
+            var gg2 = light ? 255 - side : side, flat = 0.2 + 0.8 * Math.abs(fc);
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(p.long, flat);
+            ctx.fillStyle = 'rgb(' + (gg2 | 0) + ',' + (gg2 * 0.98 | 0) + ',' + (gg2 * 0.95 | 0) + ')';
+            ctx.beginPath();
+            for (var k = 0; k < p.pts.length; k++) {
+              var a = k / p.pts.length * 6.283, d = p.pts[k] * r;
+              k ? ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d) : ctx.moveTo(Math.cos(a) * d, Math.sin(a) * d);
+            }
+            ctx.fill(); ctx.restore();
+          }
         }
+        ctx.globalAlpha = 1;
       }
       addEventListener('resize', resize);
       resize();
@@ -168,7 +199,6 @@
     </div>
     <div class="hero-art">
       <div class="halo" aria-hidden="true"></div>
-      <div class="sigil chrome hero-sigil" style="--img:url(sigils/centrepiece.webp)" aria-hidden="true"></div>
       <img src="oc/3.webp?v=2" alt="Vyr: black hair, curled pink ram horns, floppy ears and red eyes" width="1335" height="1400">
     </div>
     </div>
