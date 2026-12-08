@@ -1833,3 +1833,44 @@ html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
   .fc.tl, .fc.bl { left: -4px; } .fc.tr, .fc.br { right: -4px; }
   .spark { display: none; }
 }
+
+/* Chrome sigilism art (black and white goth, ChatGPT sheet: Downloads\vyrzou-sigils-1.png + vyrzou-sigil-sword.png) */
+.sigil { pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.hero-art img.hero-sigil {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 170%;
+  width: auto;
+  max-width: none;
+  transform: translate(-50%, -58%);
+  opacity: 0.55;
+  filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.25));
+  animation: sigil-breathe 7s ease-in-out infinite;
+}
+@keyframes sigil-breathe {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.66; }
+}
+.sigil-divider {
+  display: flex;
+  justify-content: center;
+  margin: -24px auto -8px;
+  position: relative;
+  z-index: 1;
+}
+.sigil-divider img {
+  width: min(360px, 70vw);
+  height: auto;
+  opacity: 0.55;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.2));
+}
+.foot-sigil { width: 64px; height: auto; opacity: 0.6; margin-top: 4px; }
+:root[data-theme="light"] .sigil { filter: invert(1); }
+:root[data-theme="light"] .hero-art img.hero-sigil { filter: invert(1); animation: none; opacity: 0.32; }
+@media (max-width: 760px) {
+  .hero-art img.hero-sigil { height: 150%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-art img.hero-sigil { animation: none; }
+}
