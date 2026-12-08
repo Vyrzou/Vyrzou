@@ -1973,3 +1973,47 @@ html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
 /* God rays canvas: drawn small and stretched (the softness is wanted), screened over the page */
 .rays { position: fixed; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; opacity: 0.45; }  /* no blend mode / filter: those re-blend the whole screen every frame */
 :root[data-theme="light"] .rays { display: none; }
+
+/* ---------- Gothic type: everything matches the engraved frame titles ----------
+   Cinzel (carved Roman capitals) for headings, labels, nav, buttons and tags, set light and widely
+   spaced; Cormorant Garamond for paragraphs (Cinzel has no real lowercase, so long text in it reads badly).
+   Italianno stays for the red accent words. */
+:root { --display: Cinzel, Georgia, serif; --body: "Cormorant Garamond", Georgia, serif; }
+body { font-family: var(--body); font-size: 1.12rem; line-height: 1.55; letter-spacing: 0.01em; }
+h1, h2, h3, h4 { font-weight: 500; }
+h2 { letter-spacing: 0.08em; }
+/* Cinzel bolds look heavy and crowded: bring the 800/900 display weights down and open the spacing */
+.game-info h3, .game-stats strong, .who strong, .stats strong, .work-card figcaption strong, .step h3 { font-weight: 600; letter-spacing: 0.12em; }
+nav a, .eyebrow, .pill, .tag, .chip, .label, kbd { font-weight: 500; letter-spacing: 0.22em; }
+p, li, small, figcaption span, .lead { font-family: var(--body); }
+.lead { font-size: 1.28rem; }
+/* buttons don't inherit fonts by default (the copy-email pill and player were still sans-serif) */
+button, input, select, textarea { font-family: inherit; }
+.copy-btn { font-family: var(--display); letter-spacing: 0.08em; font-size: 0.82rem; }
+/* Cinzel turns lowercase into small caps; keep these labels all-caps so they match the rest */
+.stats strong, .who strong { text-transform: uppercase; }
+
+/* Hover for the tool chips (About) and the little tool tags (Process): lift, red edge + soft red glow,
+   brighter text and a light sheen that sweeps across, like the other buttons. Transform-only sheen = cheap. */
+.chips li, .tool {
+  position: relative; overflow: hidden; cursor: default;
+  transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.25s ease, background-color 0.2s ease;
+}
+.chips li::after, .tool::after {
+  content: ""; position: absolute; inset: -1px; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+.chips li:hover, .tool:hover {
+  transform: translateY(-2px);
+  border-color: var(--red);
+  color: #fff;
+  background-color: rgba(196, 48, 58, 0.12);
+  box-shadow: 0 6px 18px -6px rgba(196, 48, 58, 0.55), inset 0 0 12px rgba(196, 48, 58, 0.15);
+}
+.chips li:hover::after, .tool:hover::after { transform: translateX(120%); transition: transform 0.6s ease; }
+:root[data-theme="light"] .chips li:hover, :root[data-theme="light"] .tool:hover { color: #7a1a22; }
+@media (prefers-reduced-motion: reduce) {
+  .chips li:hover, .tool:hover { transform: none; }
+  .chips li:hover::after, .tool:hover::after { transition: none; }
+}
