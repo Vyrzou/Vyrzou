@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Italianno&display=swap" rel="stylesheet">
   <script>try { if (localStorage.getItem('vyrzou-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
-  <link rel="stylesheet" href="style.css?v=59">
+  <link rel="stylesheet" href="style.css?v=60">
 </head>
 <body>
   <!-- Plain near-black page with one faint red light at the top. -->
@@ -553,22 +553,22 @@
   <!-- Hidden panel: opens when the footer chibi is clicked, or when "izzi" is typed. -->
   <div class="secret" id="secret" role="dialog" aria-modal="true" aria-labelledby="secret-title" hidden>
     <div class="secret-card">
+      <div class="frame secret-frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">Beloved</span></div>
       <button class="secret-close" id="secret-close" aria-label="Close">&times;</button>
       <div class="couple" aria-hidden="true">
         <div class="hearts" id="hearts"></div>
         <img class="couple-me" src="oc/4.webp" alt="" width="1400" height="1288">
         <span class="couple-heart">&hearts;</span>
-        <img class="couple-him" src="izzi.png" alt="" width="150" height="150">
+        <span class="couple-ring"><img class="couple-him" src="izzi.png" alt="" width="150" height="150"></span>
       </div>
-      <h2 id="secret-title">This is my boyfriend.</h2>
-      <p class="bf-name"><strong>Izziworld</strong> &mdash; 3D modeling, texturing &amp; rigging</p>
-      <p class="bf-links">
-        <a href="https://x.com/IzziworldRBLX" target="_blank" rel="noopener">X</a>
-        <span aria-hidden="true">/</span>
-        <a href="https://www.artstation.com/izziworld" target="_blank" rel="noopener">ArtStation</a>
-        <span aria-hidden="true">/</span>
-        <a href="https://www.roblox.com/users/2316359785/profile" target="_blank" rel="noopener">Roblox</a>
-      </p>
+      <i class="sigil chrome secret-sigil" style="--img:url(sigils/divider.webp)" aria-hidden="true"></i>
+      <h2 id="secret-title">This is my <em>boyfriend.</em></h2>
+      <p class="bf-name"><strong>Izziworld</strong> 3D modeling, texturing &amp; rigging</p>
+      <ul class="chips bf-links">
+        <li><a href="https://x.com/IzziworldRBLX" target="_blank" rel="noopener">X</a></li>
+        <li><a href="https://www.artstation.com/izziworld" target="_blank" rel="noopener">ArtStation</a></li>
+        <li><a href="https://www.roblox.com/users/2316359785/profile" target="_blank" rel="noopener">Roblox</a></li>
+      </ul>
     </div>
   </div>
 
