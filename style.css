@@ -1977,5 +1977,5 @@ html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
 }
 
 /* God rays canvas: drawn small and stretched (the softness is wanted), screened over the page */
-.rays { position: fixed; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
+.rays { position: fixed; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; filter: blur(2px); opacity: 0.85; }
 :root[data-theme="light"] .rays { display: none; }
