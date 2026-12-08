@@ -1931,3 +1931,51 @@ html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
   .hero-art .hero-sigil, .chrome::after { animation: none; }
   .chrome::after { opacity: 0; }
 }
+
+/* ---------- Sheen on the engraved frames ----------
+   One light sweep crosses each frame left to right every 7s: left corners, the left title rule,
+   then the right rule and right corners, while the sides and bottom line light up as it passes. */
+:root { --frame-sheen: rgba(255, 255, 255, 0.95); }
+:root[data-theme="light"] { --frame-sheen: rgba(196, 48, 58, 0.85); }
+.frame::after {
+  content: ""; position: absolute; inset: 0;
+  padding: 0 1px 1px;                       /* no top: the title row draws that */
+  background: linear-gradient(105deg, transparent 46%, var(--frame-sheen) 50%, transparent 54%) 0 0 / 300% 100% no-repeat;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: frame-sheen 7s linear infinite;
+}
+@keyframes frame-sheen { 0% { background-position: 100% 0; } 45%, 100% { background-position: 0 0; } }
+.frame-title::before, .frame-title::after {
+  background-image: linear-gradient(90deg, transparent 46%, var(--frame-sheen) 50%, transparent 54%),
+                    linear-gradient(var(--frame), var(--frame)), linear-gradient(var(--frame-line), var(--frame-line));
+  background-size: 300% 1px, 44px 1px, 100% 1px;
+  background-repeat: no-repeat;
+}
+.frame-title::before { animation: ft-sheen-l 7s linear infinite; }
+.frame-title::after { animation: ft-sheen-r 7s linear infinite; }
+@keyframes ft-sheen-l {
+  0% { background-position: 100% 0, right 0 top 0, 0 0; }
+  20%, 100% { background-position: 0 0, right 0 top 0, 0 0; }
+}
+@keyframes ft-sheen-r {
+  0%, 25% { background-position: 100% 0, left 0 top 0, 0 0; }
+  45%, 100% { background-position: 0 0, left 0 top 0, 0 0; }
+}
+.fc {
+  background: linear-gradient(115deg, transparent 40%, var(--frame-sheen) 50%, transparent 60%) 0 0 / 300% 100% no-repeat, var(--frame);
+}
+.fc.tl, .fc.bl { animation: fc-sheen-l 7s linear infinite; }
+.fc.tr, .fc.br { animation: fc-sheen-r 7s linear infinite; }  /* mirrored, so the band runs the other way in their own space */
+@keyframes fc-sheen-l { 0% { background-position: 100% 0; } 10%, 100% { background-position: 0 0; } }
+@keyframes fc-sheen-r { 0%, 35% { background-position: 0 0; } 45%, 100% { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .frame::after { display: none; }
+  .frame-title::before, .frame-title::after, .fc { animation: none; }
+  .fc { background: var(--frame); }
+}
+
+/* God rays canvas: drawn small and stretched (the softness is wanted), screened over the page */
+.rays { position: fixed; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
+:root[data-theme="light"] .rays { display: none; }

@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&family=Italianno&family=Cinzel:wght@400;500&display=swap" rel="stylesheet">
   <script>try { if (localStorage.getItem('vyrzou-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
-  <link rel="stylesheet" href="style.css?v=53">
+  <link rel="stylesheet" href="style.css?v=55">
 </head>
 <body>
   <!-- Plain near-black page with one faint red light at the top. -->
@@ -37,6 +37,8 @@
   <div class="vine vine-right" aria-hidden="true"><i class="vine-burn"></i><i class="vine-sheen"></i></div>
   <!-- Floating ash dust: grey specks and tumbling flakes on a slow gusting wind. Drawn in the script below. Behind the content. -->
   <canvas class="embers" aria-hidden="true"></canvas>
+  <!-- God rays from the vines, sigils and frame borders (script below the dust script). Above the panels, under the top bar. -->
+  <canvas class="rays" aria-hidden="true"></canvas>
   <script>
     (function () {
       var root = document.documentElement, queued = false;
@@ -146,6 +148,94 @@
           }
         }
         ctx.globalAlpha = 1;
+      }
+      addEventListener('resize', resize);
+      resize();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+  <script>
+    // God rays (like the "black and white goth" wallpaper's godrays effect): the side vines, the chrome
+    // sigils and the engraved frame borders cast soft streaks of light away from a light that slowly circles
+    // the screen. Each frame it redraws those shapes, at the size they are on screen, into a small mask,
+    // then stacks copies of the mask scaled outward from the light (a zoom blur): that is the rays.
+    // Dark mode only; off for reduced motion, while the 3D viewer is open and when the tab is hidden.
+    (function () {
+      var cv = document.querySelector('.rays');
+      if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (cv) cv.remove(); return; }
+      var ctx = cv.getContext('2d'), root = document.documentElement;
+      var mask = document.createElement('canvas'), mx = mask.getContext('2d');
+      var SCALE = 0.3, STEPS = 22, STRETCH = 0.014, DECAY = 0.91, POWER = 0.12;
+      var imgs = {};
+      function img(src) { if (!imgs[src]) { imgs[src] = new Image(); imgs[src].src = src; } return imgs[src]; }
+      var vineImg = img('vine-white.webp'), cornerImg = img('ui/corner.webp');
+      var W, H, last = 0;
+      function resize() {
+        W = Math.max(1, Math.round(innerWidth * SCALE)); H = Math.max(1, Math.round(innerHeight * SCALE));
+        cv.width = mask.width = W; cv.height = mask.height = H;
+      }
+      function onScreen(r) { return r.bottom > -50 && r.top < innerHeight + 50 && r.width > 0; }
+      function contain(im, x, y, w, h, alignTop) {   // draw like background-size: contain
+        if (!im.complete || !im.naturalWidth) return;
+        var k = Math.min(w / im.naturalWidth, h / im.naturalHeight), dw = im.naturalWidth * k, dh = im.naturalHeight * k;
+        mx.drawImage(im, x + (w - dw) / 2, alignTop ? y : y + (h - dh) / 2, dw, dh);
+      }
+      function drawMask() {
+        mx.setTransform(1, 0, 0, 1, 0, 0); mx.clearRect(0, 0, W, H);
+        mx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+        var grow = parseFloat(getComputedStyle(root).getPropertyValue('--grow')) || 0;
+        // side vines (only the part that has burned in)
+        document.querySelectorAll('.vine').forEach(function (v) {
+          var r = v.getBoundingClientRect(), right = v.classList.contains('vine-right');
+          var reveal = right ? 0.3 + grow * 0.9 : 0.4 + grow * 0.8;
+          mx.save(); mx.globalAlpha = 0.55;
+          mx.beginPath(); mx.rect(r.left, r.top, r.width, r.height * Math.min(1, reveal)); mx.clip();
+          if (right) { mx.translate(r.left + r.width / 2, 0); mx.scale(-1, 1); mx.translate(-(r.left + r.width / 2), 0); }
+          contain(vineImg, r.left, r.top, r.width, r.height, true);
+          mx.restore();
+        });
+        // chrome sigils
+        document.querySelectorAll('.chrome').forEach(function (el) {
+          var r = el.getBoundingClientRect(); if (!onScreen(r)) return;
+          var m = /url\(([^)]+)\)/.exec(el.getAttribute('style') || ''); if (!m) return;
+          mx.globalAlpha = 0.9; contain(img(m[1].replace(/["']/g, '')), r.left, r.top, r.width, r.height);
+        });
+        // engraved frames: side + bottom lines, the two title rules and the corner flourishes
+        mx.globalAlpha = 0.8; mx.fillStyle = '#fff';
+        document.querySelectorAll('.frame').forEach(function (f) {
+          var r = f.getBoundingClientRect(); if (!onScreen(r)) return;
+          mx.fillRect(r.left, r.top, 1.5, r.height); mx.fillRect(r.right - 1.5, r.top, 1.5, r.height);
+          mx.fillRect(r.left, r.bottom - 1.5, r.width, 1.5);
+          var t = f.querySelector('.frame-title'), tr = t && t.getBoundingClientRect(), gap = 0;
+          if (t) { var rg = document.createRange(); rg.selectNodeContents(t); var tx = rg.getBoundingClientRect(); gap = tx.width ? tx : 0; }
+          if (gap) { mx.fillRect(r.left, r.top, gap.left - 18 - r.left, 1.5); mx.fillRect(gap.right + 18, r.top, r.right - gap.right - 18, 1.5); }
+          f.querySelectorAll('.fc').forEach(function (c) {
+            var cr = c.getBoundingClientRect(), fx = c.classList.contains('tr') || c.classList.contains('br'), fy = c.classList.contains('bl') || c.classList.contains('br');
+            mx.save(); mx.translate(cr.left + cr.width / 2, cr.top + cr.height / 2); mx.scale(fx ? -1 : 1, fy ? -1 : 1);
+            contain(cornerImg, -cr.width / 2, -cr.height / 2, cr.width, cr.height); mx.restore();
+          });
+        });
+        mx.globalAlpha = 1;
+      }
+      function frame(t) {
+        requestAnimationFrame(frame);
+        if (t - last < 33) return; last = t;                 // ~30 fps is plenty for soft light
+        var off = document.hidden || root.classList.contains('viewer-open') || root.dataset.theme === 'light';
+        if (off) { ctx.clearRect(0, 0, W, H); return; }
+        drawMask();
+        var s = t * 0.001;
+        // the light drifts on a slow loop around the upper middle of the screen
+        var lx = W * (0.5 + 0.38 * Math.cos(s * 0.13)), ly = H * (0.38 + 0.3 * Math.sin(s * 0.17 + 0.8));
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+        ctx.globalCompositeOperation = 'lighter';
+        var a = POWER;
+        for (var i = 1; i <= STEPS; i++) {
+          var k = 1 + i * STRETCH;
+          ctx.globalAlpha = a; a *= DECAY;
+          ctx.setTransform(k, 0, 0, k, lx * (1 - k), ly * (1 - k));   // scale about the light
+          ctx.drawImage(mask, 0, 0);
+        }
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       }
       addEventListener('resize', resize);
       resize();
