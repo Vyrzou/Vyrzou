@@ -1724,8 +1724,9 @@ html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
 
 
 /* ---------- Thorny vines down both page edges ----------
-   Fixed behind the content. --grow (0..1, set from scroll position) moves the bottom of a soft
-   mask down, so the vines draw themselves downward as you scroll, and drift up a little. */
+   Fixed behind the content. --grow (0..1, set from scroll position) moves a crisp mask edge down and
+   .vine-burn paints a hot red-to-white front on the thorns at that edge, so the vines burn in as you
+   scroll. .vine-sheen sweeps a light band over the lines every few seconds. */
 :root { --grow: 0; --vine-img: url("vine-white.webp"); --vine-opacity: 0.42; --glow-opacity: 0.5; }
 :root[data-theme="light"] { --vine-img: url("vine-dark.webp"); --vine-opacity: 0.24; --glow-opacity: 0.1; }
 .vine {
@@ -1737,8 +1738,8 @@ html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
   aspect-ratio: 1024 / 1536;
   max-width: 46vw;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--reveal) - 14%), transparent var(--reveal));
-          mask-image: linear-gradient(to bottom, #000 calc(var(--reveal) - 14%), transparent var(--reveal));
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--reveal) - 0.5%), transparent calc(var(--reveal) + 2.5%));
+          mask-image: linear-gradient(to bottom, #000 calc(var(--reveal) - 0.5%), transparent calc(var(--reveal) + 2.5%));
   transform: translateY(calc(var(--grow) * -4svh)) rotate(calc(var(--grow) * 3deg));
   will-change: transform;
 }
@@ -1772,8 +1773,39 @@ html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
   .vine-left { left: -22vw; }
   .vine-right { right: -22vw; }
 }
+/* burn front + sheen: coloured gradients cut to the vine's own shape */
+.vine-burn, .vine-sheen {
+  position: absolute; inset: 0; z-index: 1;
+  -webkit-mask: url("vine-white.webp") center top / contain no-repeat;
+          mask: url("vine-white.webp") center top / contain no-repeat;
+}
+.vine-burn {
+  background: linear-gradient(to bottom,
+    transparent calc(var(--reveal) - 9%),
+    rgba(170, 20, 24, 0.7) calc(var(--reveal) - 5%),
+    rgba(255, 70, 45, 1) calc(var(--reveal) - 1.4%),
+    #fff6ee calc(var(--reveal) + 0.3%),
+    rgba(255, 90, 60, 0.8) calc(var(--reveal) + 1.4%),
+    transparent calc(var(--reveal) + 2.5%));
+  filter: drop-shadow(0 0 6px rgba(255, 60, 40, 0.9)) drop-shadow(0 0 18px rgba(255, 40, 30, 0.5));
+  animation: vine-flicker 1.6s steps(1) infinite;
+}
+@keyframes vine-flicker { 0%, 100% { opacity: 1; } 23% { opacity: 0.82; } 47% { opacity: 0.95; } 71% { opacity: 0.86; } }
+.vine-sheen {
+  background: linear-gradient(160deg, transparent 42%, rgba(255, 255, 255, 0.0) 44%, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 56%, transparent 58%) 0 0 / 100% 300% no-repeat;
+  mix-blend-mode: plus-lighter;
+  opacity: 0.7;
+  animation: sheen-down 7s cubic-bezier(.45, 0, .25, 1) infinite;
+}
+.vine-right .vine-sheen { animation-delay: -3.5s; }
+@keyframes sheen-down { 0% { background-position: 0 100%; } 45%, 100% { background-position: 0 0; } }
+:root[data-theme="light"] .vine-burn { filter: drop-shadow(0 0 4px rgba(200, 30, 30, 0.5)); }
+:root[data-theme="light"] .vine-sheen { mix-blend-mode: normal; opacity: 0.5; }
+
 @media (prefers-reduced-motion: reduce) {
   .vine { -webkit-mask-image: none; mask-image: none; transform: none; }
+  .vine-burn { display: none; }
+  .vine-sheen { animation: none; opacity: 0; }
   .vine::after { animation: none; }
   .vine-right { transform: scaleX(-1); }
 }
@@ -1813,10 +1845,11 @@ html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
   -webkit-mask: url(ui/corner.webp) 0 0 / contain no-repeat;
           mask: url(ui/corner.webp) 0 0 / contain no-repeat;
 }
-.fc.tl { top: -13px; left: -6px; }
-.fc.tr { top: -13px; right: -6px; transform: scaleX(-1); }
-.fc.bl { bottom: -13px; left: -6px; transform: scaleY(-1); }
-.fc.br { bottom: -13px; right: -6px; transform: scale(-1); }
+/* the image's arms run 21px / 19px in from its edges (of 226x205); offsets put them exactly on the hairlines */
+.fc.tl { top: -8px; left: -7px; }
+.fc.tr { top: -8px; right: -7px; transform: scaleX(-1); }
+.fc.bl { bottom: -8px; left: -7px; transform: scaleY(-1); }
+.fc.br { bottom: -8px; right: -7px; transform: scale(-1); }
 
 .spark {
   position: absolute; right: 26px; bottom: 26px; width: 30px; height: 30px; opacity: 0.45;
@@ -1829,25 +1862,48 @@ html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
   .frame { inset: -34px -10px -24px; }
   .frame-title { font-size: 0.7rem; letter-spacing: 0.3em; gap: 10px; }
   .fc { width: 60px; height: 55px; }
-  .fc.tl, .fc.tr { top: -9px; } .fc.bl, .fc.br { bottom: -9px; }
-  .fc.tl, .fc.bl { left: -4px; } .fc.tr, .fc.br { right: -4px; }
+  .fc.tl, .fc.tr { top: -5px; } .fc.bl, .fc.br { bottom: -5px; }
+  .fc.tl, .fc.bl { left: -5px; } .fc.tr, .fc.br { right: -5px; }
   .spark { display: none; }
 }
 
 /* Chrome sigilism art (black and white goth, ChatGPT sheet: Downloads\vyrzou-sigils-1.png + vyrzou-sigil-sword.png) */
 .sigil { pointer-events: none; user-select: none; -webkit-user-drag: none; }
-.hero-art img.hero-sigil {
+.chrome {
+  display: block;
+  position: relative;
+  background: var(--img) center / contain no-repeat;
+  /* same look as the side vines: pale lines over a soft red glow that breathes */
+  --sig-glow: rgba(196, 48, 58, 0.75);
+  filter: drop-shadow(0 0 4px var(--sig-glow)) drop-shadow(0 0 16px rgba(196, 48, 58, 0.45));
+  animation: sigil-glow 7s ease-in-out infinite alternate;
+}
+@keyframes sigil-glow {
+  from { filter: drop-shadow(0 0 3px rgba(196, 48, 58, 0.45)) drop-shadow(0 0 10px rgba(196, 48, 58, 0.2)); }
+  to { filter: drop-shadow(0 0 5px rgba(196, 48, 58, 0.85)) drop-shadow(0 0 22px rgba(196, 48, 58, 0.5)); }
+}
+/* sheen: a bright diagonal band sweeping across the chrome, cut to the sigil's shape */
+.chrome::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.95) 50%, transparent 60%) 0 0 / 300% 100% no-repeat;
+  -webkit-mask: var(--img) center / contain no-repeat;
+          mask: var(--img) center / contain no-repeat;
+  mix-blend-mode: plus-lighter;
+  animation: sheen-across 6s cubic-bezier(.45, 0, .25, 1) infinite;
+}
+@keyframes sheen-across { 0% { background-position: 100% 0; } 40%, 100% { background-position: 0 0; } }
+.sigil-divider:nth-of-type(even) .chrome::after { animation-delay: -2s; }
+.hero-art .hero-sigil {
   position: absolute;
   left: 50%;
   top: 50%;
   height: 170%;
-  width: auto;
-  max-width: none;
+  aspect-ratio: 1022 / 1536;
   transform: translate(-50%, -58%);
-  opacity: 0.55;
-  filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.25));
-  animation: sigil-breathe 7s ease-in-out infinite;
+  opacity: 0.6;
+  animation: sigil-glow 7s ease-in-out infinite alternate;
 }
+.hero-art .hero-sigil::after { animation-duration: 8s; }
 @keyframes sigil-breathe {
   0%, 100% { opacity: 0.45; }
   50% { opacity: 0.66; }
@@ -1859,18 +1915,19 @@ html.viewer-open body > *:not(.viewer-overlay) { visibility: hidden; }
   position: relative;
   z-index: 1;
 }
-.sigil-divider img {
+.sigil-divider .chrome {
   width: min(360px, 70vw);
-  height: auto;
-  opacity: 0.55;
-  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.2));
+  aspect-ratio: 579 / 214;
+  opacity: 0.6;
 }
-.foot-sigil { width: 64px; height: auto; opacity: 0.6; margin-top: 4px; }
-:root[data-theme="light"] .sigil { filter: invert(1); }
-:root[data-theme="light"] .hero-art img.hero-sigil { filter: invert(1); animation: none; opacity: 0.32; }
+.foot-sigil { width: 64px; aspect-ratio: 501 / 460; opacity: 0.6; margin-top: 4px; }
+:root[data-theme="light"] .sigil { filter: invert(1) drop-shadow(0 0 4px rgba(196, 48, 58, 0.18)); animation: none; }
+:root[data-theme="light"] .chrome::after { mix-blend-mode: normal; opacity: 0.6; }
+:root[data-theme="light"] .hero-art .hero-sigil { animation: none; opacity: 0.32; }
 @media (max-width: 760px) {
-  .hero-art img.hero-sigil { height: 150%; }
+  .hero-art .hero-sigil { height: 150%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-art img.hero-sigil { animation: none; }
+  .hero-art .hero-sigil, .chrome::after { animation: none; }
+  .chrome::after { opacity: 0; }
 }
