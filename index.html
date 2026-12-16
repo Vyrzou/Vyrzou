@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Italianno&display=swap" rel="stylesheet">
   <script>try { if (localStorage.getItem('vyrzou-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
-  <link rel="stylesheet" href="style.css?v=60">
+  <link rel="stylesheet" href="style.css?v=63">
 </head>
 <body>
   <!-- Plain near-black page with one faint red light at the top. -->
@@ -264,9 +264,10 @@
     <nav aria-label="Sections">
       <a href="#about">About <kbd>1</kbd></a>
       <a href="#games">Games <kbd>2</kbd></a>
-      <a href="#work">Work <kbd>3</kbd></a>
-      <a href="#process">Process <kbd>4</kbd></a>
-      <a href="#contact">Contact <kbd>5</kbd></a>
+      <a href="#requiem">Requiem <kbd>3</kbd></a>
+      <a href="#work">Work <kbd>4</kbd></a>
+      <a href="#process">Process <kbd>5</kbd></a>
+      <a href="#contact">Contact <kbd>6</kbd></a>
     </nav>
     <button type="button" class="theme-btn" id="theme-btn" aria-label="Switch to light mode">
       <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>
@@ -418,10 +419,50 @@
 
   <div class="sigil-divider" aria-hidden="true"><i class="sigil chrome" style="--img:url(sigils/divider.webp)"></i></div>
 
+  <!-- Requiem: a look at the music player. On purpose there is no link or download here. -->
+  <section class="panel requiem" id="requiem">
+    <div class="wrap">
+      <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">Requiem</span><i class="spark"></i></div>
+      <p class="label reveal"><span>03</span> App</p>
+      <div class="rq-head reveal">
+        <img class="rq-eye" src="requiem/eye.webp" alt="" width="160" height="160" loading="lazy">
+        <div>
+          <h2>Sound beyond <em>silence.</em></h2>
+          <p>Requiem is a music player I made for Windows. This is just a peek.</p>
+        </div>
+      </div>
+      <div class="rq reveal" id="rq">
+        <div class="rq-window" id="rq-window" role="tabpanel" aria-labelledby="rq-t0">
+          <video data-k="home" src="requiem/home.mp4" poster="requiem/home.webp" muted playsinline preload="none" aria-hidden="true"></video>
+          <video data-k="search" src="requiem/search.mp4" muted playsinline preload="none" aria-hidden="true"></video>
+          <video data-k="lyrics" src="requiem/lyrics.mp4" muted playsinline preload="none" aria-hidden="true"></video>
+          <video data-k="pit" src="requiem/pit.mp4" muted playsinline preload="none" aria-hidden="true"></video>
+          <video data-k="profile" src="requiem/profile.mp4" muted playsinline preload="none" aria-hidden="true"></video>
+          <div class="rq-themes" data-k="themes"></div>
+        </div>
+        <div class="rq-tabs" role="tablist" aria-label="Parts of Requiem">
+          <button type="button" role="tab" id="rq-t0" aria-controls="rq-window" aria-selected="true" data-k="home" data-text="Playlists, mixes and something new every day.">Library</button>
+          <button type="button" role="tab" id="rq-t1" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="search" data-text="Find any song, album or artist and play it right away.">Search</button>
+          <button type="button" role="tab" id="rq-t2" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="lyrics" data-text="Lyrics move with the song and can fill the whole window.">Lyrics</button>
+          <button type="button" role="tab" id="rq-t3" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="pit" data-text="Start a Pit and friends hear the same song at the same moment.">Pits</button>
+          <button type="button" role="tab" id="rq-t4" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="profile" data-text="Profiles with ready-made looks, or your own colors.">Profiles</button>
+          <button type="button" role="tab" id="rq-t5" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="themes" data-text="One app, many moods. Pick one:">Themes</button>
+        </div>
+        <div class="rq-foot">
+          <p id="rq-text">Playlists, mixes and something new every day.</p>
+          <div class="rq-chips" id="rq-chips" role="group" aria-label="Theme" hidden></div>
+        </div>
+        <small class="rq-note">Demo profiles. Songs and covers belong to their artists.</small>
+      </div>
+    </div>
+  </section>
+
+  <div class="sigil-divider" aria-hidden="true"><i class="sigil chrome" style="--img:url(sigils/divider.webp)"></i></div>
+
   <section class="panel work" id="work">
     <div class="wrap">
       <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">Selected Work</span><i class="spark"></i></div>
-      <p class="label reveal"><span>03</span> Work</p>
+      <p class="label reveal"><span>04</span> Work</p>
       <h2 class="reveal">Selected <em>work</em></h2>
       <div class="work-grid feature">
         <figure class="work-card reveal" data-cat="creatures">
@@ -460,7 +501,7 @@
   <section class="panel process" id="process">
     <div class="wrap">
       <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">Process</span><i class="spark"></i></div>
-      <p class="label reveal"><span>04</span> Process</p>
+      <p class="label reveal"><span>05</span> Process</p>
       <h2 class="reveal">From sketch <em>to Roblox.</em></h2>
       <p class="sub-left reveal">Every model goes through the same six steps, so it lands in game clean and ready to use.</p>
       <ol class="steps">
@@ -489,7 +530,7 @@
   <section class="panel contact" id="contact">
     <div class="wrap">
       <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">Contact</span><i class="spark"></i></div>
-      <p class="label reveal"><span>05</span> Contact</p>
+      <p class="label reveal"><span>06</span> Contact</p>
       <h2 class="reveal big">Hello my <em>alphas.</em></h2>
       <p class="sub reveal">Email or Discord is the best way to reach me.</p>
       <div class="cards">
@@ -907,11 +948,11 @@
       if (typed === 'izzi') openSecret();
     });
 
-    // Number keys 1-5 jump to a section, like the key hints in the top bar.
+    // Number keys 1-6 jump to a section, like the key hints in the top bar.
     addEventListener('keydown', e => {
       if (e.ctrlKey || e.metaKey || e.altKey || !lb.hidden || !secret.hidden) return;
       if (e.target.closest && e.target.closest('input, textarea')) return;
-      const n = '12345'.indexOf(e.key);
+      const n = '123456'.indexOf(e.key);
       if (n >= 0 && sections[n + 1]) glideTo(sections[n + 1].offsetTop);
     });
 
@@ -926,6 +967,80 @@
         });
         el.addEventListener('pointerleave', () => { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); });
       });
+    }
+
+    // Requiem showcase: short silent clips of the real app, one per tab. They move on by
+    // themselves until a visitor picks a tab; then that one repeats. Only runs while on screen.
+    {
+      const box = document.getElementById('rq');
+      const tabs = [...box.querySelectorAll('[role="tab"]')];
+      const panes = [...box.querySelectorAll('.rq-window > [data-k]')];
+      const text = document.getElementById('rq-text'), chips = document.getElementById('rq-chips');
+      const themes = [['requiem', 'Requiem'], ['gothic', 'Gothic'], ['saje', 'Saj\u00e9'], ['white', 'White Mode'], ['vyr', 'VYR'], ['dark', 'Dark Mode']];
+      const themePane = panes[panes.length - 1];
+      let at = 0, auto = !reduce, onScreen = false, themeAt = 0, themeTimer = null, pickedTheme = false;
+
+      function showTheme(n) {
+        themeAt = n;
+        [...themePane.children].forEach((im, i) => im.classList.toggle('on', i === n));
+        [...chips.children].forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+      }
+      function buildThemes() {
+        if (themePane.children.length) return;
+        themes.forEach(([file, name], i) => {
+          const im = new Image();
+          im.src = 'requiem/theme-' + file + '.webp'; im.alt = 'Requiem in the ' + name + ' theme';
+          themePane.appendChild(im);
+          const b = document.createElement('button');
+          b.type = 'button'; b.textContent = name;
+          b.addEventListener('click', () => { pickedTheme = true; auto = false; clearInterval(themeTimer); showTheme(i); });
+          chips.appendChild(b);
+        });
+        showTheme(0);
+      }
+      function run() {
+        clearInterval(themeTimer);
+        panes.forEach((p, i) => { if (p.pause && (i !== at || !onScreen)) p.pause(); });
+        if (!onScreen || reduce) return;
+        const pane = panes[at];
+        if (pane.play) { pane.play().catch(() => {}); return; }
+        if (!pickedTheme) themeTimer = setInterval(() => {
+          if (themeAt === themes.length - 1 && auto) show(0); else showTheme((themeAt + 1) % themes.length);
+        }, 1900);
+      }
+      function show(i) {
+        at = i;
+        const pane = panes[i], isThemes = pane === themePane;
+        tabs.forEach((t, n) => { t.setAttribute('aria-selected', n === i); t.tabIndex = n === i ? 0 : -1; });
+        box.querySelector('.rq-window').setAttribute('aria-labelledby', tabs[i].id);
+        if (isThemes) { buildThemes(); if (!pickedTheme) showTheme(0); }
+        else { if (!pane.poster) pane.poster = 'requiem/' + pane.dataset.k + '.webp'; pane.currentTime = 0; }
+        panes.forEach((p, n) => p.classList.toggle('on', n === i));
+        chips.hidden = !isThemes;
+        text.textContent = tabs[i].dataset.text;
+        run();
+      }
+      panes.forEach((p, i) => {
+        if (!p.play) return;
+        p.addEventListener('ended', () => {
+          if (i !== at) return;
+          if (auto) show(i + 1); else { p.currentTime = 0; p.play().catch(() => {}); }
+        });
+        // Fetch the next clip once this one is going, so the change is smooth.
+        p.addEventListener('playing', () => { const q = panes[i + 1]; if (q && q.play) q.preload = 'auto'; else buildThemes(); }, { once: true });
+      });
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => { auto = false; show(i); });
+        t.addEventListener('keydown', e => {
+          const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (!d) return;
+          e.preventDefault();
+          const n = (i + d + tabs.length) % tabs.length;
+          auto = false; show(n); tabs[n].focus();
+        });
+      });
+      panes[0].classList.add('on');
+      new IntersectionObserver(es => { onScreen = es[es.length - 1].isIntersecting; run(); }, { threshold: 0.35 }).observe(box.querySelector('.rq-window'));
     }
 
     // Intro: logo and loading line, then fade out. Only on the first page of a visit.
