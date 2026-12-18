@@ -7,7 +7,7 @@
       "id": "prop_showcase",
       "name": "Prop Showcase",
       "tagline": "One-click flat lineups, angled hero shots and prop videos",
-      "version": "1.9.0",
+      "version": "1.9.1",
       "type": "add-on",
       "maintainer": "Vyrzou",
       "license": [
@@ -22,9 +22,9 @@
         "Scene",
         "Compositing"
       ],
-      "archive_url": "./prop_showcase-1.9.0.zip",
-      "archive_size": 53853,
-      "archive_hash": "sha256:cfa58db6db8ce02fb32dd603b19dff63738e404332f9363cca3dafdb83cb8dd0"
+      "archive_url": "./prop_showcase-1.9.1.zip",
+      "archive_size": 53851,
+      "archive_hash": "sha256:56ec61c8508ba51614f7f78eb11464b4abad0be24d27eb4fe1338dd7ceaf59c8"
     }
   ]
 }

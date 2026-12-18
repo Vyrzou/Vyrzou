@@ -44,11 +44,21 @@
     .search::placeholder { color: var(--muted); }
 
     .grid { display: grid; gap: 18px; }
-    .card { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
-    .media { position: relative; min-height: 240px; background: #120506; }
-    .media img, .media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-    .media video { opacity: 0; transition: opacity 0.25s; }
-    .card:hover .media video.ready, .card:focus-within .media video.ready { opacity: 1; }
+    .card { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+    .media { display: flex; flex-direction: column; min-width: 0; padding: 14px; gap: 10px; background: #0a0a0a; }
+    .stage { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: #161618; cursor: zoom-in; }
+    .stage img, .stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+    .caption { margin: 0; color: var(--muted); font-size: 1.02rem; }
+    .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+    .thumbs button { position: relative; aspect-ratio: 16 / 9; padding: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #161618; cursor: pointer; opacity: 0.6; transition: opacity 0.15s; }
+    .thumbs button:hover, .thumbs button[aria-current="true"] { opacity: 1; }
+    .thumbs button[aria-current="true"] { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
+    .thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumbs .vid::after { content: ""; position: absolute; left: 50%; top: 50%; border: 8px solid transparent; border-left: 13px solid #fff; border-right: 0; transform: translate(-45%, -50%); filter: drop-shadow(0 0 3px #000); }
+    .stage:focus-visible, .thumbs button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+    dialog { width: min(1400px, 96vw); max-width: none; max-height: 96vh; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: #161618; overflow: auto; cursor: zoom-out; }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.86); }
+    dialog img, dialog video { display: block; width: 100%; height: auto; max-height: 95vh; object-fit: contain; }
     .info { display: flex; flex-direction: column; gap: 10px; padding: 22px 24px 24px; }
     .info h2 { margin: 0; font: 500 1.35rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
     .meta { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -78,7 +88,6 @@
     @media (max-width: 760px) {
       .how { grid-template-columns: 1fr; }
       .card { grid-template-columns: 1fr; }
-      .media { min-height: 0; aspect-ratio: 16 / 9; }
     }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
@@ -106,6 +115,7 @@
 
     <footer>Dragging needs Blender 4.2 or newer with online access allowed (Preferences &gt; System &gt; Network).</footer>
   </div>
+  <dialog id="big" aria-label="Bigger preview"></dialog>
   <div class="toast" id="toast" role="status"></div>
 
   <script>
@@ -127,22 +137,48 @@
       }
       function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 
+      var big = document.getElementById('big'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      big.addEventListener('click', function () { big.close(); });
+      big.addEventListener('close', function () { big.textContent = ''; });
+
+      function picture(g, name) {
+        if (!g.video) {
+          var img = el('img');
+          img.src = g.image; img.alt = name + ': ' + g.caption;
+          return img;
+        }
+        var v = el('video');
+        v.muted = true; v.loop = true; v.playsInline = true; v.poster = g.image; v.src = g.video;
+        v.setAttribute('aria-label', name + ': ' + g.caption);
+        if (calm) v.controls = true; else { v.autoplay = true; v.play().catch(function () {}); }
+        return v;
+      }
+      function gallery(media, name, list) {
+        var stage = el('button', 'stage'), cap = el('p', 'caption'), thumbs = el('div', 'thumbs'), now = 0;
+        stage.type = 'button'; stage.setAttribute('aria-label', 'Show this preview bigger');
+        function show(i) {
+          now = i;
+          stage.replaceChildren(picture(list[i], name));
+          cap.textContent = list[i].caption;
+          Array.from(thumbs.children).forEach(function (t, k) { t.setAttribute('aria-current', k === i); });
+        }
+        list.forEach(function (g, i) {
+          var t = el('button', g.video ? 'vid' : ''), img = el('img');
+          t.type = 'button'; t.title = g.caption; t.setAttribute('aria-label', g.caption);
+          img.src = g.image; img.alt = ''; img.loading = 'lazy';
+          t.appendChild(img);
+          t.addEventListener('click', function () { show(i); });
+          thumbs.appendChild(t);
+        });
+        stage.addEventListener('click', function () { big.replaceChildren(picture(list[now], name)); big.showModal(); });
+        media.append(stage, cap, thumbs);
+        show(0);
+      }
+
       function card(x, extra) {
         var c = el('article', 'card'), media = el('div', 'media'), info = el('div', 'info');
         c.dataset.words = [x.name, x.tagline, (x.tags || []).join(' '), extra.about || ''].join(' ').toLowerCase();
-        if (extra.image) {
-          var img = el('img');
-          img.src = extra.image; img.alt = x.name + ' preview'; img.loading = 'lazy';
-          media.appendChild(img);
-        }
-        if (extra.video && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          var v = el('video');
-          v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.setAttribute('aria-hidden', 'true');
-          v.addEventListener('playing', function () { v.classList.add('ready'); });
-          c.addEventListener('mouseenter', function () { if (!v.src) v.src = extra.video; v.currentTime = 0; v.play().catch(function () {}); });
-          c.addEventListener('mouseleave', function () { v.pause(); });
-          media.appendChild(v);
-        }
+        if ((extra.gallery || []).length) gallery(media, x.name, extra.gallery);
         info.appendChild(el('h2', '', x.name));
         var meta = el('div', 'meta');
         ['Version ' + x.version, 'Blender ' + x.blender_version_min.split('.').slice(0, 2).join('.') + '+', size(x.archive_size)].forEach(function (t) { meta.appendChild(el('span', '', t)); });
