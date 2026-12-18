@@ -43,5 +43,40 @@
       "Wireframe looks and per-piece transparency",
       "Your own scene is never changed"
     ]
+  },
+  "quick_vertex_color": {
+    "gallery": [
+      {
+        "image": "previews/dragon-effects.webp",
+        "video": "previews/dragon-effects.mp4",
+        "caption": "Vertex masks driving the colours and the glow"
+      },
+      {
+        "image": "previews/dragon-layers.webp",
+        "video": "previews/dragon-layers.mp4",
+        "caption": "Build it up in layers: fades, dirt, edge wear"
+      },
+      {
+        "image": "previews/dragon-looks.webp",
+        "caption": "One dragon, four looks, no textures"
+      },
+      {
+        "image": "previews/dragon-masks.webp",
+        "caption": "A dirt mask turned into glowing creases"
+      },
+      {
+        "image": "previews/vertex-buttons.webp",
+        "caption": "All the buttons"
+      }
+    ],
+    "about": "Colour a model with simple layers: pick a colour, then pick where it goes. No textures and no UVs needed, so it stays light for games.",
+    "features": [
+      "Dirt in the creases, wear on the edges, dust on top",
+      "Gradients that follow each part",
+      "Colour only the parts or faces you pick",
+      "Paint by hand on top of everything",
+      "Every layer stays editable",
+      "Puts the colours into your materials and cleans up for export"
+    ]
   }
 }

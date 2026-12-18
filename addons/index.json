@@ -25,6 +25,26 @@
       "archive_url": "./prop_showcase-1.9.1.zip",
       "archive_size": 53851,
       "archive_hash": "sha256:56ec61c8508ba51614f7f78eb11464b4abad0be24d27eb4fe1338dd7ceaf59c8"
+    },
+    {
+      "schema_version": "1.0.0",
+      "id": "quick_vertex_color",
+      "name": "Quick Vertex Color",
+      "tagline": "Simple vertex colour layers: dirt, edges, dust, picked faces",
+      "version": "2.7.1",
+      "type": "add-on",
+      "maintainer": "Vyrzou",
+      "license": [
+        "SPDX:GPL-3.0-or-later"
+      ],
+      "blender_version_min": "5.2.0",
+      "tags": [
+        "Paint",
+        "Mesh"
+      ],
+      "archive_url": "./quick_vertex_color-2.7.1.zip",
+      "archive_size": 15006,
+      "archive_hash": "sha256:6dd910eb0b01004b50630148de6ff13c95b809501e78a06a02dfc1ed90afad17"
     }
   ]
 }
