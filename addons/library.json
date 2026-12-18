@@ -1,0 +1,15 @@
+{
+  "prop_showcase": {
+    "image": "previews/prop_showcase.webp?v=2",
+    "video": "previews/prop_showcase.mp4?v=2",
+    "about": "Select your props, press one button, and get a clean lineup picture, a spinning video or a store icon. No lights or cameras to set up.",
+    "features": [
+      "All Together, One Prop, Six Sides and Store Icon shots",
+      "Collage layout that fills the picture, with Shuffle",
+      "Move, turn and resize props right in the preview",
+      "Spin, sway, float and pop-in videos",
+      "Wireframe looks and per-piece transparency",
+      "Your own scene is never changed"
+    ]
+  }
+}

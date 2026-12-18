@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blender Add-ons · Vyrzou</title>
+  <meta name="theme-color" content="#c4303a">
+  <meta name="description" content="Blender add-ons by Vyrzou. Drag one straight into Blender to install it.">
+  <meta property="og:title" content="Blender Add-ons · Vyrzou">
+  <meta property="og:description" content="Drag an add-on straight into Blender to install it.">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505; --text: #ececec; --muted: #9a9a9a; --line: rgba(255, 255, 255, 0.1);
+      --panel: #0d0d0d; --red: #c4303a; --red-soft: rgba(196, 48, 58, 0.35);
+      --display: Cinzel, Georgia, serif; --body: "Cormorant Garamond", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); font: 1.14rem/1.5 var(--body);
+      background: radial-gradient(900px 420px at 50% -120px, rgba(196, 48, 58, 0.16), transparent 70%), var(--bg);
+    }
+    a { color: inherit; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px 80px; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 500 0.9rem var(--display); letter-spacing: 0.22em; text-transform: uppercase; }
+    .brand img { width: 30px; height: 30px; object-fit: contain; }
+    .back { font: 500 0.72rem var(--display); letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); text-decoration: none; }
+    .back:hover, .back:focus-visible { color: var(--text); }
+    h1 { margin: 34px 0 6px; font: 500 clamp(1.7rem, 5vw, 2.7rem) var(--display); letter-spacing: 0.08em; text-transform: uppercase; text-wrap: balance; }
+    .lead { margin: 0 0 26px; max-width: 34em; color: var(--muted); font-size: 1.24rem; }
+
+    .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 26px; padding: 0; list-style: none; counter-reset: step; }
+    .how li { counter-increment: step; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+    .how li::before { content: counter(step); display: block; margin-bottom: 4px; color: var(--red); font: 600 0.8rem var(--display); letter-spacing: 0.2em; }
+    .how b { font-weight: 600; }
+
+    .search { width: 100%; margin-bottom: 18px; padding: 12px 16px; color: var(--text); font: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+    .search:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+    .search::placeholder { color: var(--muted); }
+
+    .grid { display: grid; gap: 18px; }
+    .card { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+    .media { position: relative; min-height: 240px; background: #120506; }
+    .media img, .media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media video { opacity: 0; transition: opacity 0.25s; }
+    .card:hover .media video.ready, .card:focus-within .media video.ready { opacity: 1; }
+    .info { display: flex; flex-direction: column; gap: 10px; padding: 22px 24px 24px; }
+    .info h2 { margin: 0; font: 500 1.35rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
+    .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+    .meta span { padding: 2px 9px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font: 500 0.66rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; }
+    .info p { margin: 0; }
+    .info ul { margin: 0; padding-left: 1.1em; color: var(--muted); font-size: 1.04rem; }
+    .info li::marker { color: var(--red); }
+
+    .drag {
+      display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: auto; padding: 14px 16px;
+      border: 1.5px dashed var(--red); border-radius: 10px; background: rgba(196, 48, 58, 0.1);
+      font: 600 0.82rem var(--display); letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; cursor: grab;
+      transition: background 0.15s, transform 0.15s; user-select: none; -webkit-user-drag: element;
+    }
+    .drag:hover, .drag:focus-visible { background: rgba(196, 48, 58, 0.22); transform: translateY(-1px); }
+    .drag:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+    .drag:active { cursor: grabbing; }
+    .drag svg { width: 18px; height: 18px; flex: none; }
+    .alt { margin: 0; color: var(--muted); font-size: 0.98rem; text-align: center; }
+    .alt a { color: var(--text); }
+    .empty { padding: 40px 0; color: var(--muted); text-align: center; }
+
+    .toast { position: fixed; left: 50%; bottom: 26px; max-width: calc(100vw - 32px); padding: 12px 18px; border: 1px solid var(--red-soft); border-radius: 10px; background: #141414; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; }
+    .toast.on { opacity: 1; transform: translate(-50%, 0); }
+    footer { margin-top: 46px; color: var(--muted); font-size: 0.98rem; text-align: center; }
+
+    @media (max-width: 760px) {
+      .how { grid-template-columns: 1fr; }
+      .card { grid-template-columns: 1fr; }
+      .media { min-height: 0; aspect-ratio: 16 / 9; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="https://vyrzou.com/"><img src="logo.png" alt="">Vyrzou</a>
+      <a class="back" href="https://vyrzou.com/">Back to the site</a>
+    </header>
+
+    <main>
+      <h1>Blender Add-ons</h1>
+      <p class="lead">Free tools I made for my own work. Drag one into Blender and it installs itself.</p>
+
+      <ol class="how">
+        <li><b>Open Blender</b> next to this page, so you can see both.</li>
+        <li><b>Drag</b> the red dashed button of an add-on onto the Blender window.</li>
+        <li><b>Press OK</b> in Blender. It installs and keeps itself up to date.</li>
+      </ol>
+
+      <input class="search" id="search" type="search" placeholder="Search add-ons" aria-label="Search add-ons" hidden>
+      <div class="grid" id="grid" aria-live="polite"><p class="empty">Loading the add-ons…</p></div>
+    </main>
+
+    <footer>Dragging needs Blender 4.2 or newer with online access allowed (Preferences &gt; System &gt; Network).</footer>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (function () {
+      var grid = document.getElementById('grid'), search = document.getElementById('search'), toast = document.getElementById('toast'), timer;
+      var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg>';
+
+      function say(text) {
+        toast.textContent = text;
+        toast.classList.add('on');
+        clearTimeout(timer);
+        timer = setTimeout(function () { toast.classList.remove('on'); }, 3200);
+      }
+      function el(tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+      }
+      function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+
+      function card(x, extra) {
+        var c = el('article', 'card'), media = el('div', 'media'), info = el('div', 'info');
+        c.dataset.words = [x.name, x.tagline, (x.tags || []).join(' '), extra.about || ''].join(' ').toLowerCase();
+        if (extra.image) {
+          var img = el('img');
+          img.src = extra.image; img.alt = x.name + ' preview'; img.loading = 'lazy';
+          media.appendChild(img);
+        }
+        if (extra.video && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          var v = el('video');
+          v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.setAttribute('aria-hidden', 'true');
+          v.addEventListener('playing', function () { v.classList.add('ready'); });
+          c.addEventListener('mouseenter', function () { if (!v.src) v.src = extra.video; v.currentTime = 0; v.play().catch(function () {}); });
+          c.addEventListener('mouseleave', function () { v.pause(); });
+          media.appendChild(v);
+        }
+        info.appendChild(el('h2', '', x.name));
+        var meta = el('div', 'meta');
+        ['Version ' + x.version, 'Blender ' + x.blender_version_min.split('.').slice(0, 2).join('.') + '+', size(x.archive_size)].forEach(function (t) { meta.appendChild(el('span', '', t)); });
+        info.appendChild(meta);
+        info.appendChild(el('p', '', extra.about || x.tagline));
+        if (extra.features) {
+          var ul = el('ul');
+          extra.features.forEach(function (f) { ul.appendChild(el('li', '', f)); });
+          info.appendChild(ul);
+        }
+        // Blender reads the dropped link: the zip, plus where the list of add-ons lives so it can update later
+        var zip = new URL(x.archive_url, location.href);
+        var drop = new URL(zip.href);
+        drop.search = '?repository=' + encodeURIComponent('./index.json') + '&blender_version_min=' + x.blender_version_min;
+        var a = el('a', 'drag');
+        a.href = drop.href; a.draggable = true;
+        a.innerHTML = ICON;
+        a.appendChild(el('span', '', 'Drag and Drop into Blender'));
+        a.addEventListener('dragstart', function (e) {
+          e.dataTransfer.setData('text/uri-list', drop.href);
+          e.dataTransfer.setData('text/plain', drop.href);
+          e.dataTransfer.effectAllowed = 'copyLink';
+        });
+        a.addEventListener('click', function (e) { e.preventDefault(); say('Hold the button and drag it onto your Blender window.'); });
+        info.appendChild(a);
+        var alt = el('p', 'alt');
+        alt.append('or ');
+        var d = el('a', '', 'download');
+        d.href = zip.href; d.setAttribute('download', '');
+        alt.append(d, ' it and use Install from Disk in Blender');
+        info.appendChild(alt);
+        c.append(media, info);
+        return c;
+      }
+
+      Promise.all([
+        fetch('index.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }),
+        fetch('library.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+      ]).then(function (got) {
+        var list = got[0].data || [];
+        grid.textContent = '';
+        if (!list.length) { grid.appendChild(el('p', 'empty', 'No add-ons here yet.')); return; }
+        list.forEach(function (x) { grid.appendChild(card(x, got[1][x.id] || {})); });
+        var none = el('p', 'empty', 'Nothing matches that search.');
+        none.hidden = true;
+        grid.appendChild(none);
+        search.hidden = list.length < 4;             // a search box for one add-on is just clutter
+        search.addEventListener('input', function () {
+          var q = search.value.trim().toLowerCase(), shown = 0;
+          grid.querySelectorAll('.card').forEach(function (c) { c.hidden = c.dataset.words.indexOf(q) < 0; shown += !c.hidden; });
+          none.hidden = shown > 0;
+        });
+      }).catch(function () {
+        grid.textContent = '';
+        grid.appendChild(el('p', 'empty', 'The add-on list did not load. Please refresh the page.'));
+      });
+    })();
+  </script>
+</body>
+</html>
