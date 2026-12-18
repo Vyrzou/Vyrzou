@@ -77,6 +77,34 @@
     .drag:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
     .drag:active { cursor: grabbing; }
     .drag svg { width: 18px; height: 18px; flex: none; }
+    /* Get Add-on: polished steel. A glint runs down the blade on hover and flares at the tip. */
+    .blade { position: relative; isolation: isolate; }
+    .blade > .steel { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
+    .blade > .steel::before { content: ""; position: absolute; top: -40%; bottom: -40%; left: 0; width: 46%; opacity: 0; transform: translateX(-130%) skewX(-28deg);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.10) 30%, rgba(255, 255, 255, 0.5) 46%, #fff 50%, rgba(255, 255, 255, 0.5) 54%, rgba(255, 190, 195, 0.14) 70%, transparent); }
+    .blade > .steel::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 40%; opacity: 0; transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, #fff 80%, transparent); box-shadow: 0 0 12px 1px rgba(255, 255, 255, 0.8); }
+    .blade > .flare { position: absolute; right: -15px; top: -17px; width: 42px; height: 42px; fill: #fff; opacity: 0; pointer-events: none; filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px rgba(255, 90, 100, 0.9)); }
+    .blade:hover > .steel::before, .blade:focus-visible > .steel::before, .blade.cut > .steel::before { animation: glint 0.62s cubic-bezier(.45,.05,.2,1); }
+    .blade:hover > .steel::after, .blade:focus-visible > .steel::after, .blade.cut > .steel::after { animation: edge 0.62s cubic-bezier(.45,.05,.2,1); }
+    .blade:hover > .flare, .blade:focus-visible > .flare, .blade.cut > .flare { animation: flare 0.55s 0.4s ease-out; }
+    @keyframes glint { 0% { opacity: 1; transform: translateX(-130%) skewX(-28deg); } 100% { opacity: 1; transform: translateX(270%) skewX(-28deg); } }
+    @keyframes edge { 0% { opacity: 1; transform: translateX(-100%); } 90% { opacity: 1; } 100% { opacity: 0; transform: translateX(260%); } }
+    @keyframes flare { 0% { opacity: 0; transform: scale(0.1) rotate(-35deg); } 35% { opacity: 1; transform: scale(1.15) rotate(0deg); } 100% { opacity: 0; transform: scale(0.3) rotate(30deg); } }
+
+    .get {
+      width: 100%; margin-top: auto; padding: 17px 16px; border: 1px solid #6d6f75; border-radius: 10px; color: #fff; cursor: pointer;
+      background: linear-gradient(180deg, #55585f 0%, #34363b 47%, #1b1c1f 50%, #2a2b2f 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 var(--red), 0 6px 18px rgba(0, 0, 0, 0.5);
+      font: 600 0.9rem var(--display); letter-spacing: 0.2em; text-transform: uppercase; text-shadow: 0 1px 3px #000; transition: transform 0.15s, box-shadow 0.25s, border-color 0.25s;
+    }
+    .get:hover, .get:focus-visible { transform: translateY(-1px); border-color: #c9ccd3; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -2px 0 var(--red), 0 8px 26px rgba(196, 48, 58, 0.35); }
+    .get:active { transform: translateY(1px); }
+    .get:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+    .install { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+    .install .drag { margin-top: 0; animation: draw 0.42s cubic-bezier(.2,.8,.2,1); }
+    .get[hidden], .install[hidden] { display: none; }
+    @keyframes draw { from { clip-path: inset(-20px 100% -20px -20px); } to { clip-path: inset(-20px); } }
     .alt { margin: 0; color: var(--muted); font-size: 0.98rem; text-align: center; }
     .alt a { color: var(--text); }
     .empty { padding: 40px 0; color: var(--muted); text-align: center; }
@@ -89,7 +117,7 @@
       .how { grid-template-columns: 1fr; }
       .card { grid-template-columns: 1fr; }
     }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
   </style>
 </head>
 <body>
@@ -105,7 +133,7 @@
 
       <ol class="how">
         <li><b>Open Blender</b> next to this page, so you can see both.</li>
-        <li><b>Drag</b> the red dashed button of an add-on onto the Blender window.</li>
+        <li><b>Press Get Add-on</b>, then drag the red button onto the Blender window.</li>
         <li><b>Press OK</b> in Blender. It installs and keeps itself up to date.</li>
       </ol>
 
@@ -123,6 +151,13 @@
       var grid = document.getElementById('grid'), search = document.getElementById('search'), toast = document.getElementById('toast'), timer;
       var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg>';
 
+      // the moving light for a button: a clipped layer for the glint, and a star at the tip
+      function blade(node) {
+        node.classList.add('blade');
+        node.prepend(el('i', 'steel'));
+        node.insertAdjacentHTML('beforeend', '<svg class="flare" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.5 8.200 3.800 11.500 12 12-8.200.5-11.500 3.800-12 12-.5-8.200-3.800-11.500-12-12C8.200 11.500 11.500 8.200 12 0z"/></svg>');
+        return node;
+      }
       function say(text) {
         toast.textContent = text;
         toast.classList.add('on');
@@ -203,13 +238,23 @@
           e.dataTransfer.effectAllowed = 'copyLink';
         });
         a.addEventListener('click', function (e) { e.preventDefault(); say('Hold the button and drag it onto your Blender window.'); });
-        info.appendChild(a);
+        var get = blade(el('button', 'get', 'Get Add-on')), install = el('div', 'install');
+        get.type = 'button'; install.hidden = true;
+        blade(a);
+        get.addEventListener('click', function () {
+          get.hidden = true; install.hidden = false;
+          a.classList.add('cut');                                    // one glint as it is drawn
+          setTimeout(function () { a.classList.remove('cut'); }, 1100);
+          a.focus({ preventScroll: true });
+        });
+        install.appendChild(a);
         var alt = el('p', 'alt');
         alt.append('or ');
         var d = el('a', '', 'download');
         d.href = zip.href; d.setAttribute('download', '');
         alt.append(d, ' it and use Install from Disk in Blender');
-        info.appendChild(alt);
+        install.appendChild(alt);
+        info.append(get, install);
         c.append(media, info);
         return c;
       }

@@ -2137,3 +2137,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 @media (prefers-reduced-motion: reduce) { .rq-window > *, .rq-themes img, .rq-tabs button::after { transition: none; } }
 @media (max-width: 960px) { .topbar kbd, .brand span { display: none; } }   /* six menu items need the room */
+
+/* Add-ons: its own page, so it sits apart from the sections. Phones use the button under the name instead. */
+.topbar nav .nav-out { padding-left: clamp(14px, 3vw, 30px); border-left: 1px solid var(--edge); }
+@media (max-width: 720px) { .topbar nav .nav-out { display: none; } }
