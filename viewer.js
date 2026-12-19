@@ -249,7 +249,7 @@ async function start(box) {
     controls.enablePan = on;
     document.documentElement.classList.toggle('viewer-open', on);
     renderer.setPixelRatio(ratio(on));
-    if (hint) hint.textContent = on ? 'Drag to spin · Right-drag to pan · Scroll to zoom' : 'Click to expand';
+    if (hint) hint.textContent = on ? (matchMedia('(hover: none)').matches ? 'Drag to spin · Pinch to zoom' : 'Drag to spin · Right-drag to pan · Scroll to zoom') : (matchMedia('(hover: none)').matches ? 'Tap to expand' : 'Click to expand');
     resize();
   }
 

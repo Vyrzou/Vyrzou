@@ -143,7 +143,10 @@
     .who-x { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; color: var(--muted); font-size: 1.3rem; line-height: 1; background: none; border: 1px solid var(--line); border-radius: 50%; cursor: pointer; }
     .who-x:hover, .who-x:focus-visible { color: var(--text); border-color: var(--red); outline: none; }
     @media (max-width: 760px) {
-      .who-tab { top: auto; bottom: 18px; transform: none; padding: 14px 8px; }
+      /* phones: a small flat pill in the corner, so it doesn't sit on the card text */
+      .who-tab { top: auto; bottom: 14px; right: 0; transform: none; writing-mode: horizontal-tb; padding: 9px 12px 9px 10px; font-size: 0.6rem; letter-spacing: 0.16em; }
+      .who-tab i { margin: 0 8px 0 0; padding: 2px 5px; }
+      body { padding-bottom: 56px; }
       .how { grid-template-columns: 1fr; }
       .card { grid-template-columns: 1fr; }
     }

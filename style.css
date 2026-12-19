@@ -2159,3 +2159,57 @@ button, input, select, textarea { font-family: inherit; }
 .viewer canvas { position: relative; }
 :root[data-theme="light"] .work-media.viewer::before { filter: invert(1); }
 .work-card figcaption .owner { display: block; margin-top: 2px; }
+
+/* ---------- Phones: tidy-up pass ---------- */
+@media (max-width: 860px) {
+  /* Music player: a slim strip along the bottom, on a soft fade so it never sits on top of the page text */
+  .np {
+    left: 0; right: 0; bottom: 0;
+    max-width: none;
+    gap: 12px;
+    padding: 30px 14px calc(10px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--bg) 64%, transparent);
+    text-shadow: none;
+    pointer-events: none;
+  }
+  .np > * { pointer-events: auto; }
+  .np-art { width: 44px; height: 44px; }
+  .np-text { flex: 1; max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
+  .np-text small { display: none; }
+  .np-text a { grid-column: 1; grid-row: 1; min-width: 0; align-self: end; }
+  .np-text > span { grid-column: 1; grid-row: 2; align-self: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vol { display: contents; }
+  .vol input { display: none; }                       /* the phone's own volume buttons do this job */
+  .vol button { width: 38px; height: 40px; }
+  .vol svg, .skip svg { width: 20px; height: 20px; }
+  #np-mute { grid-column: 2; grid-row: 1 / 3; }
+  .skip { grid-column: 3; grid-row: 1 / 3; margin-left: 0; gap: 0; }
+  .seek { grid-column: 1 / -1; grid-row: 3; margin-top: 0; }
+  .seek input { flex: 1; width: auto; min-width: 0; height: 24px; padding: 10px 0; background-clip: content-box; }   /* taller, so a thumb can grab it */
+  .toast { bottom: 96px; }
+  .panel { padding-bottom: 96px; }
+}
+@media (max-width: 560px) {
+  /* Hero numbers: three even columns instead of two and a stray one */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+  .stats strong { font-size: 0.8rem; letter-spacing: 0.08em; }
+  .stats small { display: block; font-size: 0.74rem; line-height: 1.3; }
+
+  /* Bigger tap areas for the small links */
+  .topbar nav a { padding: 12px 0; }
+  .more { display: inline-block; padding: 10px 0; }
+}
+
+/* Touch screens: swiping up or down over the small 3D card scrolls the page; sideways still spins the model */
+@media (hover: none) {
+  .work-media.viewer:not(.big), .work-media.viewer:not(.big) canvas { touch-action: pan-y !important; }
+}
+/* Very small phones: keep the menu clear of the logo */
+@media (max-width: 360px) {
+  .topbar nav { gap: 8px; }
+  .topbar nav a { font-size: 0.55rem; letter-spacing: 0.03em; }
+  .theme-btn { margin-left: 6px; }
+}
+/* Tablets and small laptops: the full menu needs the room, and "Add-ons" stays on one line */
+@media (max-width: 1100px) { .topbar kbd, .brand span { display: none; } }
+.topbar nav a { white-space: nowrap; }
