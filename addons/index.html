@@ -224,6 +224,7 @@
           extra.features.forEach(function (f) { ul.appendChild(el('li', '', f)); });
           info.appendChild(ul);
         }
+        if (extra.credit) { var cr = el('p', 'credit', extra.credit); cr.style.cssText = 'font-size:.82em;opacity:.6;font-style:italic;margin-top:.6em'; info.appendChild(cr); }
         // Blender reads the dropped link: the zip, plus where the list of add-ons lives so it can update later
         var zip = new URL(x.archive_url, location.href);
         var drop = new URL(zip.href);
