@@ -25,414 +25,190 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Italianno&display=swap" rel="stylesheet">
   <script>try { if (localStorage.getItem('vyrzou-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
-  <link rel="stylesheet" href="style.css?v=70">
+  <link rel="stylesheet" href="/base.css?v=1">
+  <link rel="stylesheet" href="style.css?v=71">
 </head>
 <body>
-  <!-- Plain near-black page with one faint red light at the top. -->
+  <a class="skip-link" href="#work">Skip to the work</a>
+  <!-- One near-black page with a faint red light at the top, vines on both edges, drifting ash and soft rays (ambience.js). -->
   <div class="bg" aria-hidden="true"></div>
-
-  <!-- Thorny vines down both page edges (white in dark mode, black in light mode).
-       They burn in downward as you scroll (a hot glowing front runs down the thorns): --grow goes from 0 at the top of the page to 1 at the bottom. A light sheen sweeps over them now and then. -->
   <div class="vine vine-left" aria-hidden="true"><i class="vine-burn"></i><i class="vine-sheen"></i></div>
   <div class="vine vine-right" aria-hidden="true"><i class="vine-burn"></i><i class="vine-sheen"></i></div>
-  <!-- Floating ash dust: grey specks and tumbling flakes on a slow gusting wind. Drawn in the script below. Behind the content. -->
   <canvas class="embers" aria-hidden="true"></canvas>
-  <!-- God rays from the sigils, frame corners and vines (script below the dust script). Above the panels, under the top bar. -->
   <canvas class="rays" aria-hidden="true"></canvas>
-  <script>
-    (function () {
-      // --grow is set on the two vines only (setting it on <html> made the whole page restyle on every scroll)
-      var root = document.documentElement, queued = false, vines = document.querySelectorAll('.vine');
-      function update() {
-        queued = false;
-        var max = root.scrollHeight - innerHeight, g = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 1;
-        window.vyrGrow = g;
-        for (var i = 0; i < vines.length; i++) vines[i].style.setProperty('--grow', g.toFixed(4));
-      }
-      function ask() { if (!queued) { queued = true; requestAnimationFrame(update); } }
-      addEventListener('scroll', ask, { passive: true });
-      addEventListener('resize', ask);
-      addEventListener('load', ask);
-      update();
-    })();
-  </script>
-  <script>
-    // Ash dust, grey and charcoal not white (like "dust particles and ashes floating" stock footage): lots of tiny grey specks at
-    // three depths, a few big soft out-of-focus flakes close to the eye, lumpy flakes that tumble, all
-    // drifting on a slow wind that gusts and changes direction. Far specks move least, near ones most,
-    // and scrolling shifts them by depth. Off for visitors who ask for reduced motion.
-    (function () {
-      var cv = document.querySelector('.embers');
-      if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (cv) cv.remove(); return; }
-      var ctx = cv.getContext('2d'), root = document.documentElement, rnd = Math.random;
-      // soft out-of-focus blob for the near flakes, one per theme
-      function blob(c) {
-        var b = document.createElement('canvas'); b.width = b.height = 48;
-        var g = b.getContext('2d'), r = g.createRadialGradient(24, 24, 0, 24, 24, 24);
-        r.addColorStop(0, 'rgba(' + c + ',0.9)'); r.addColorStop(0.45, 'rgba(' + c + ',0.45)'); r.addColorStop(1, 'rgba(' + c + ',0)');
-        g.fillStyle = r; g.fillRect(0, 0, 48, 48); return b;
-      }
-      var blobDark = blob('150,146,141'), blobLight = blob('40,36,34');
-      var LAYERS = [
-        { w: 0.58, size: [0.9, 1.6],  alpha: [0.35, 0.7], speed: 0.35, depth: 0.08 },  // far: pinpricks
-        { w: 0.34, size: [1.5, 3],    alpha: [0.6, 0.95],  speed: 0.7,  depth: 0.22, flake: true },  // mid: ash flakes
-        { w: 0.08, size: [5, 12],     alpha: [0.25, 0.45], speed: 1.4,  depth: 0.5,  soft: true }    // near: out of focus
-      ];
-      var W, H, dpr = 1, parts = [], last = 0, lastY = scrollY;
-      function resize() {
-        dpr = Math.min(devicePixelRatio || 1, 1.25);
-        W = innerWidth; H = innerHeight;
-        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        var want = Math.round(Math.max(40, Math.min(90, W * H / 14000)));
-        while (parts.length < want) parts.push(spawn({}, true));
-        parts.length = want;
-      }
-      function layer() { var r = rnd(); for (var i = 0; i < LAYERS.length; i++) if ((r -= LAYERS[i].w) <= 0) return LAYERS[i]; return LAYERS[0]; }
-      function spawn(p, anywhere) {
-        var L = layer(); p.L = L;
-        p.size = L.size[0] + rnd() * (L.size[1] - L.size[0]);
-        p.alpha = L.alpha[0] + rnd() * (L.alpha[1] - L.alpha[0]);
-        p.pts = []; for (var i = 0, n = 5 + (rnd() * 3 | 0); i < n; i++) p.pts.push(0.5 + rnd() * 0.65);
-        p.long = L.flake && rnd() < 0.35 ? 1.8 + rnd() * 1.2 : 1;   // some flakes are slivers
-        p.x = rnd() * W; p.y = rnd() * H;
-        if (!anywhere) { p.age = 0; } else p.age = rnd() * 12;
-        p.life = 12 + rnd() * 18;
-        p.vx = 0; p.vy = 0; p.ph = rnd() * 6.283;
-        p.rot = rnd() * 6.283; p.spin = (rnd() - 0.5) * 2.2; p.tumble = 0.5 + rnd() * 2;
-        p.g = 105 + rnd() * 70; p.dark = 70 + rnd() * 40; // ash greys: a lighter and a darker side
-        return p;
-      }
-      function wind(s) { // slow wind that gusts and swings around
-        return [Math.sin(s * 0.11) * 10 + Math.sin(s * 0.37 + 1.3) * 7 + Math.max(0, Math.sin(s * 0.06)) * 14,
-                Math.sin(s * 0.09 + 2.1) * 5 + 3];
-      }
-      function frame(t) {
-        requestAnimationFrame(frame);
-        var dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
-        var dy = scrollY - lastY; lastY = scrollY;
-        if (document.hidden || root.classList.contains('viewer-open')) return;
-        var light = root.dataset.theme === 'light', s = t * 0.001, wv = wind(s), b = light ? blobLight : blobDark;
-        ctx.clearRect(0, 0, W, H);
-        for (var i = 0; i < parts.length; i++) {
-          var p = parts[i], L = p.L;
-          p.age += dt;
-          // each speck eases toward the wind (scaled by depth) plus its own little wander
-          var tx = wv[0] * L.speed + Math.sin(s * 0.5 + p.ph) * 4, ty = wv[1] * L.speed + Math.cos(s * 0.4 + p.ph * 1.7) * 3;
-          p.vx += (tx - p.vx) * Math.min(1, dt * 0.8); p.vy += (ty - p.vy) * Math.min(1, dt * 0.8);
-          p.x += p.vx * dt; p.y += p.vy * dt - dy * L.depth;
-          p.rot += p.spin * dt;
-          if (p.x < -30) p.x += W + 60; else if (p.x > W + 30) p.x -= W + 60;
-          if (p.y < -30) p.y += H + 60; else if (p.y > H + 30) p.y -= H + 60;
-          if (p.age > p.life) { spawn(p, false); continue; }
-          var fade = Math.min(1, p.age / 3, (p.life - p.age) / 3);
-          ctx.globalAlpha = Math.max(0, p.alpha * fade * (light ? 0.75 : 1));
-          var r = p.size;
-          if (L.soft) {
-            var fl = 0.5 + 0.5 * Math.abs(Math.cos(s * p.tumble * 0.5 + p.ph));
-            ctx.drawImage(b, p.x - r * 1.6, p.y - r * 1.6 * fl, r * 3.2, r * 3.2 * fl);
-          } else if (!L.flake) {
-            var gg = light ? 255 - p.g : p.g;
-            ctx.fillStyle = 'rgb(' + (gg | 0) + ',' + (gg | 0) + ',' + (gg * 0.97 | 0) + ')';
-            ctx.fillRect(p.x - r / 2, p.y - r / 2, r, r);
-          } else {
-            var fc = Math.cos(s * p.tumble + p.ph), side = fc > 0 ? p.g + 40 : p.dark;   // flipping flake shows its other side
-            var gg2 = light ? 255 - side : side, flat = 0.2 + 0.8 * Math.abs(fc);
-            var cs = Math.cos(p.rot), sn = Math.sin(p.rot);
-            ctx.setTransform(dpr * cs * p.long, dpr * sn * p.long, -dpr * sn * flat, dpr * cs * flat, dpr * p.x, dpr * p.y);
-            ctx.fillStyle = 'rgb(' + (gg2 | 0) + ',' + (gg2 * 0.98 | 0) + ',' + (gg2 * 0.95 | 0) + ')';
-            ctx.beginPath();
-            for (var k = 0; k < p.pts.length; k++) {
-              var a = k / p.pts.length * 6.283, d = p.pts[k] * r;
-              k ? ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d) : ctx.moveTo(Math.cos(a) * d, Math.sin(a) * d);
-            }
-            ctx.fill(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          }
-        }
-        ctx.globalAlpha = 1;
-      }
-      addEventListener('resize', resize);
-      resize();
-      requestAnimationFrame(frame);
-    })();
-  </script>
-  <script>
-    // God rays (like the "black and white goth" wallpaper's godrays effect): the chrome sigils, the frame
-    // corner flourishes and the side vines cast soft light streaks away from a light that sways slowly above
-    // the screen. Each frame those shapes are drawn into a small mask, softened, then zoom-blurred about the
-    // light in two passes (10 x 10 samples, so the streaks are smooth instead of stacked copies).
-    // Dark mode only; off for reduced motion, while the 3D viewer is open and when the tab is hidden.
-    (function () {
-      var cv = document.querySelector('.rays');
-      if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (cv) cv.remove(); return; }
-      var ctx = cv.getContext('2d'), root = document.documentElement;
-      function buf() { var c = document.createElement('canvas'); return { c: c, x: c.getContext('2d') }; }
-      var M = buf(), P = buf();
-      var SCALE = 0.22, STEPS = 8, STRETCH = 0.005, DECAY = 0.85, FPS_MS = 42;   // small + ~24 fps: it is soft light, it doesn't need more
-      var imgs = {};
-      function img(src) { if (!imgs[src]) { imgs[src] = new Image(); imgs[src].src = src; } return imgs[src]; }
-      var vineImg = img('vine-white.webp'), cornerImg = img('ui/corner.webp');
-      var W, H, last = 0;
-      var vines = [].slice.call(document.querySelectorAll('.vine')), chromes = [].slice.call(document.querySelectorAll('.chrome')),
-          corners = [].slice.call(document.querySelectorAll('.frame .fc'));
-      chromes.forEach(function (el) { var m = /url\(([^)]+)\)/.exec(el.getAttribute('style') || ''); el._src = m ? m[1].replace(/["']/g, '') : ''; });
-      function resize() {
-        W = Math.max(1, Math.round(innerWidth * SCALE)); H = Math.max(1, Math.round(innerHeight * SCALE));
-        cv.width = M.c.width = P.c.width = W; cv.height = M.c.height = P.c.height = H;
-      }
-      function onScreen(r) { return r.bottom > -50 && r.top < innerHeight + 50 && r.width > 0; }
-      function contain(g, im, x, y, w, h, alignTop) {   // like background-size: contain
-        if (!im.complete || !im.naturalWidth) return;
-        var k = Math.min(w / im.naturalWidth, h / im.naturalHeight), dw = im.naturalWidth * k, dh = im.naturalHeight * k;
-        g.drawImage(im, x + (w - dw) / 2, alignTop ? y : y + (h - dh) / 2, dw, dh);
-      }
-      function drawMask() {
-        var g = M.x;
-        g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
-        g.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-        var grow = window.vyrGrow || 0;
-        // side vines: faint, and only the burned-in part, with a soft fade instead of a hard cut
-        vines.forEach(function (v) {
-          var r = v.getBoundingClientRect(), right = v.classList.contains('vine-right');
-          var reveal = Math.min(1.1, right ? 0.3 + grow * 0.9 : 0.4 + grow * 0.8), cut = r.top + r.height * reveal;
-          g.save(); g.globalAlpha = 0.28;
-          if (right) { g.translate(r.left + r.width / 2, 0); g.scale(-1, 1); g.translate(-(r.left + r.width / 2), 0); }
-          contain(g, vineImg, r.left, r.top, r.width, r.height, true);
-          g.restore();
-          g.save(); g.globalCompositeOperation = 'destination-out';
-          var fade = g.createLinearGradient(0, cut - r.height * 0.18, 0, cut);
-          fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,1)');
-          g.fillStyle = fade; g.fillRect(r.left - 2, cut - r.height * 0.18, r.width + 4, r.height * 0.18);
-          g.fillStyle = '#000'; g.fillRect(r.left - 2, cut, r.width + 4, r.height * 1.2);
-          g.restore();
-        });
-        // chrome sigils: the main light catchers
-        chromes.forEach(function (el) {
-          var r = el.getBoundingClientRect(); if (!onScreen(r)) return;
-          if (!el._src) return;
-          g.globalAlpha = 0.85; contain(g, img(el._src), r.left, r.top, r.width, r.height);
-        });
-        // frame corner flourishes (the long straight lines are left out: they only made flat sheets)
-        g.globalAlpha = 0.75;
-        corners.forEach(function (c) {
-          var cr = c.getBoundingClientRect(); if (!onScreen(cr)) return;
-          var fx = c.classList.contains('tr') || c.classList.contains('br'), fy = c.classList.contains('bl') || c.classList.contains('br');
-          g.save(); g.translate(cr.left + cr.width / 2, cr.top + cr.height / 2); g.scale(fx ? -1 : 1, fy ? -1 : 1);
-          contain(g, cornerImg, -cr.width / 2, -cr.height / 2, cr.width, cr.height); g.restore();
-        });
-        g.globalAlpha = 1;
-      }
-      // one zoom-blur pass: STEPS copies scaled about (lx, ly), weights fading out and summing to 1
-      var weights = []; (function () { var s = 0; for (var i = 0; i < STEPS; i++) { weights.push(Math.pow(DECAY, i)); s += weights[i]; } weights = weights.map(function (w) { return w / s; }); })();
-      function pass(src, dst, stretch, lx, ly) {
-        dst.setTransform(1, 0, 0, 1, 0, 0); dst.globalAlpha = 1; dst.globalCompositeOperation = 'source-over'; dst.clearRect(0, 0, W, H);
-        dst.globalCompositeOperation = 'lighter';
-        for (var i = 0; i < STEPS; i++) {
-          var k = 1 + i * stretch;
-          dst.globalAlpha = weights[i];
-          dst.setTransform(k, 0, 0, k, lx * (1 - k), ly * (1 - k));
-          dst.drawImage(src, 0, 0);
-        }
-        dst.setTransform(1, 0, 0, 1, 0, 0); dst.globalAlpha = 1; dst.globalCompositeOperation = 'source-over';
-      }
-      function frame(t) {
-        requestAnimationFrame(frame);
-        if (t - last < FPS_MS) return; last = t;
-        if (document.hidden || root.classList.contains('viewer-open') || root.dataset.theme === 'light') { ctx.clearRect(0, 0, W, H); return; }
-        drawMask();
-        var s = t * 0.001;
-        // the light sits above the screen and sways slowly, so rays fall down and lean side to side
-        var lx = W * (0.5 + 0.45 * Math.sin(s * 0.09)), ly = H * (-0.35 + 0.12 * Math.sin(s * 0.13 + 1.1));
-        pass(M.c, P.x, STRETCH, lx, ly);                // short, fine smear
-        pass(P.c, ctx, STRETCH * STEPS, lx, ly);        // long smear of the smear: smooth streaks
-      }
-      addEventListener('resize', resize);
-      resize();
-      requestAnimationFrame(frame);
-    })();
-  </script>
+
+  <!-- Icons, drawn once and reused with <use> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+    <symbol id="i-roblox" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5.46 0.67L23.33 5.46L18.54 23.33L0.67 18.54ZM9.74 8.08L15.92 9.74L14.26 15.92L8.08 14.26Z"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M20.32 4.37A19.8 19.8 0 0 0 15.4 2.85a13.7 13.7 0 0 0-.63 1.29 18.4 18.4 0 0 0-5.5 0 13.3 13.3 0 0 0-.64-1.29 19.7 19.7 0 0 0-4.92 1.52C.6 9.05-.24 13.6.18 18.1a19.9 19.9 0 0 0 6.03 3.05c.49-.66.92-1.37 1.3-2.1a12.9 12.9 0 0 1-2.04-.98c.17-.13.34-.26.5-.39a14.2 14.2 0 0 0 12.06 0c.16.14.33.27.5.39-.65.39-1.33.71-2.05.98.38.74.81 1.44 1.3 2.1a19.8 19.8 0 0 0 6.04-3.05c.5-5.21-.84-9.73-3.5-13.73zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.96 0c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></symbol>
+    <symbol id="i-artstation" viewBox="0 0 24 24"><path d="M0 17.72l2.03 3.5a2.42 2.42 0 0 0 2.16 1.34h13.46l-2.8-4.84zm24 .03c0-.49-.14-.94-.39-1.32L15.73 2.73a2.42 2.42 0 0 0-2.14-1.29H9.42l12.18 21.1 1.92-3.33c.38-.63.48-.92.48-1.47zM12.87 14.29L7.43 4.86l-5.44 9.43z"/></symbol>
+  </svg>
 
   <!-- Short intro: ram logo, name and a loading line. Shows once per visit. -->
   <div class="intro" id="intro" aria-hidden="true">
     <img src="ram.png" alt="" width="120" height="83">
-    <p>Vyrzou <span>&middot; 3D Artist</span></p>
+    <p class="label">Vyrzou</p>
     <i class="intro-line"></i>
   </div>
 
   <header class="topbar">
-    <a class="brand" href="#top" aria-label="Vyrzou"><img src="ram.png" alt="" width="26" height="18"> <span>Vyrzou</span></a>
-    <nav aria-label="Sections">
-      <a href="#about">About <kbd>1</kbd></a>
-      <a href="#games">Games <kbd>2</kbd></a>
-      <a href="#requiem">Requiem <kbd>3</kbd></a>
-      <a href="#work">Work <kbd>4</kbd></a>
-      <a href="#process">Process <kbd>5</kbd></a>
-      <a href="#contact">Contact <kbd>6</kbd></a>
+    <a class="brand" href="#top" aria-label="Vyrzou, back to the top"><img src="ram.png" alt="" width="30" height="20"> <span>Vyrzou</span></a>
+    <nav id="menu" aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#games">Games</a>
+      <a href="#requiem">Requiem</a>
+      <a href="#about">About</a>
+      <a href="#process">Process</a>
+      <a href="#contact">Contact</a>
       <a class="nav-out" href="/addons/">Add-ons</a>
     </nav>
     <button type="button" class="theme-btn" id="theme-btn" aria-label="Switch to light mode">
       <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>
       <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
     </button>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu">Menu<i aria-hidden="true"></i></button>
   </header>
 
+  <main>
   <section class="panel hero" id="top">
-    <div class="hero-inner">
-    <div class="hero-text">
-      <p class="eyebrow">Portfolio &middot; 3D Artist</p>
-      <h1><img class="signature" src="signature.webp" alt="Vyrzou" width="1200" height="460"></h1>
-      <p class="lead">I&rsquo;m a mediocre 3D artist at <em>Reverie Productions.</em></p>
-      <div class="pills">
-        <a class="pill solid" href="#work">See my work</a>
-        <a class="pill" href="#contact">Get in touch</a>
-        <a class="pill" href="/addons/">Add-ons</a>
+    <div class="wrap">
+      <div class="hero-art">
+        <img src="oc/3.webp?v=2" alt="Vyr: black hair, curled pink ram horns, floppy ears and red eyes" width="1335" height="1400">
       </div>
-      <div class="socials">
-        <a href="https://www.roblox.com/users/640519287/profile" target="_blank" rel="noopener" data-label="Roblox" aria-label="Roblox"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5.46 0.67L23.33 5.46L18.54 23.33L0.67 18.54ZM9.74 8.08L15.92 9.74L14.26 15.92L8.08 14.26Z"/></svg></a>
-        <a href="https://discord.com/users/1084630629381050388" target="_blank" rel="noopener" data-label="Discord" aria-label="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.32 4.37A19.8 19.8 0 0 0 15.4 2.85a13.7 13.7 0 0 0-.63 1.29 18.4 18.4 0 0 0-5.5 0 13.3 13.3 0 0 0-.64-1.29 19.7 19.7 0 0 0-4.92 1.52C.6 9.05-.24 13.6.18 18.1a19.9 19.9 0 0 0 6.03 3.05c.49-.66.92-1.37 1.3-2.1a12.9 12.9 0 0 1-2.04-.98c.17-.13.34-.26.5-.39a14.2 14.2 0 0 0 12.06 0c.16.14.33.27.5.39-.65.39-1.33.71-2.05.98.38.74.81 1.44 1.3 2.1a19.8 19.8 0 0 0 6.04-3.05c.5-5.21-.84-9.73-3.5-13.73zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.96 0c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z"/></svg></a>
-        <a href="https://x.com/Vyrzou" target="_blank" rel="noopener" data-label="X" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg></a>
-        <a href="https://www.artstation.com/vyrzou" target="_blank" rel="noopener" data-label="ArtStation" aria-label="ArtStation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 17.72l2.03 3.5a2.42 2.42 0 0 0 2.16 1.34h13.46l-2.8-4.84zm24 .03c0-.49-.14-.94-.39-1.32L15.73 2.73a2.42 2.42 0 0 0-2.14-1.29H9.42l12.18 21.1 1.92-3.33c.38-.63.48-.92.48-1.47zM12.87 14.29L7.43 4.86l-5.44 9.43z"/></svg></a>
+      <div class="hero-text">
+        <p class="label">Portfolio &middot; 3D Artist</p>
+        <h1><img class="signature" src="signature.webp" alt="Vyrzou" width="1200" height="460"></h1>
+        <p class="lead">I&rsquo;m a mediocre 3D artist at <em>Reverie Productions.</em></p>
+        <div class="actions">
+          <a class="btn steel" href="#work">See my work</a>
+          <a class="btn" href="#contact">Get in touch</a>
+          <a class="btn" href="/addons/">Add-ons</a>
+        </div>
+        <div class="socials">
+          <a href="https://www.roblox.com/users/640519287/profile" target="_blank" rel="noopener" data-label="Roblox" aria-label="Roblox"><svg><use href="#i-roblox"/></svg></a>
+          <a href="https://discord.com/users/1084630629381050388" target="_blank" rel="noopener" data-label="Discord" aria-label="Discord"><svg><use href="#i-discord"/></svg></a>
+          <a href="https://x.com/Vyrzou" target="_blank" rel="noopener" data-label="X" aria-label="X"><svg><use href="#i-x"/></svg></a>
+          <a href="https://www.artstation.com/vyrzou" target="_blank" rel="noopener" data-label="ArtStation" aria-label="ArtStation"><svg><use href="#i-artstation"/></svg></a>
+        </div>
       </div>
       <ul class="stats">
-        <li><strong><span class="count" data-to="300">0</span>M+</strong><small>visits on games I work on</small></li>
-        <li><strong>Reverie</strong><small>Productions, 3D Artist</small></li>
-        <li><strong>Stylized</strong><small>characters &amp; rigs</small></li>
+        <li><strong><span class="count" data-to="300">0</span>M+</strong><span>visits on games I work on</span></li>
+        <li><strong>Reverie</strong><span>Productions, 3D Artist</span></li>
+        <li><strong>Stylized</strong><span>characters &amp; rigs</span></li>
       </ul>
     </div>
-    <div class="hero-art">
-      <div class="halo" aria-hidden="true"></div>
-      <img src="oc/3.webp?v=2" alt="Vyr: black hair, curled pink ram horns, floppy ears and red eyes" width="1335" height="1400">
-    </div>
-    </div>
-    <div class="marquee toolkit" aria-label="My toolkit">
-      <p class="marquee-title">My toolkit</p>
-      <div class="marquee-track">
-        <ul><li>Blender</li><li>ZBrush</li><li>Substance Painter</li><li>3D-Coat</li><li>Roblox Studio</li><li>Plasticity</li><li>Clip Studio Paint</li></ul>
-        <ul aria-hidden="true"><li>Blender</li><li>ZBrush</li><li>Substance Painter</li><li>3D-Coat</li><li>Roblox Studio</li><li>Plasticity</li><li>Clip Studio Paint</li></ul>
-      </div>
-    </div>
-    <a class="scroll-hint" href="#about" aria-label="Scroll down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </section>
 
-  <div class="sigil-divider" aria-hidden="true"><i class="sigil chrome" style="--img:url(sigils/divider.webp)"></i></div>
-
-  <section class="panel about" id="about">
-    <div class="wrap two">
-      <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">About</span><i class="spark"></i></div>
-      <figure class="portrait reveal">
-        <img src="oc/1.webp" alt="Vyr in shadow with one red horn and red eyes" width="1065" height="1100" loading="lazy">
+  <section class="panel work" id="work">
+    <div class="wrap open-head">
+      <div class="frame open" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><span class="frame-title">Work</span></div>
+      <h2 class="reveal">Selected <em>work</em></h2>
+    </div>
+    <div class="works">
+      <!-- The orc: a full-width film, then a mosaic of stills around the breakdown -->
+      <figure class="film">
+        <video src="work/orc.mp4" poster="work/orc-poster.webp" width="1600" height="900" muted loop playsinline preload="none" aria-label="Animated render of an orc with a porcelain body and torn red wax flesh"></video>
+        <figcaption class="wrap"><h3>Wax orc</h3><p>Character, textures, rig and animation<br>ZBrush, Blender</p></figcaption>
       </figure>
-      <div class="copy reveal">
-        <p class="label"><span>01</span> About</p>
-        <h2>Hi, I&rsquo;m <em>Vyr.</em></h2>
-        <p>I&rsquo;m a mediocre 3D artist who enjoys dabbling in all kinds of creative work, from character art to rigging and environment design.</p>
-        <h3 class="mini">Skills &amp; experience</h3>
-        <ul class="skills">
-          <li class="skill" style="--n:3">
-            <span class="skill-name">General 3D Art</span>
-            <span class="skill-level">Production level</span>
-            <span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span>
-          </li>
-          <li class="skill" style="--n:2">
-            <span class="skill-name">Character Art</span>
-            <span class="skill-level">Intermediate</span>
-            <span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i></span>
-          </li>
-          <li class="skill" style="--n:2">
-            <span class="skill-name">Rigging &amp; Animation</span>
-            <span class="skill-level">Intermediate</span>
-            <span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i></span>
-          </li>
-          <li class="skill" style="--n:1">
-            <span class="skill-name">Environmental Art</span>
-            <span class="skill-level">Entry level</span>
-            <span class="meter" aria-hidden="true"><i class="on"></i><i class=""></i><i class=""></i></span>
-          </li>
-          <li class="skill" style="--n:1">
-            <span class="skill-name">Hard Surface</span>
-            <span class="skill-level">Entry level</span>
-            <span class="meter" aria-hidden="true"><i class="on"></i><i class=""></i><i class=""></i></span>
-          </li>
-        </ul>
-        <ul class="chips" aria-label="Tools">
-          <li>Blender</li><li>ZBrush</li><li>Substance Painter</li><li>3D-Coat</li><li>Roblox Studio</li><li>Plasticity</li><li>Clip Studio Paint</li>
-        </ul>
-        <img class="peek" src="oc/4.webp" alt="" width="1400" height="1288" loading="lazy">
-        <span class="peek-pair" id="peek-pair" hidden>
-          <span class="peek-heart" aria-hidden="true">&hearts;</span>
-          <img class="peek-bf" src="izzi.png" alt="Izziworld" width="150" height="150">
-        </span>
+      <div class="wrap">
+        <div class="mosaic reveal">
+          <div class="art tall"><img src="work/orc-body.webp" alt="Wax orc, upper body with red tendrils" width="1080" height="1350" loading="lazy"></div>
+          <figure class="art wide">
+            <video src="work/orc-breakdown.mp4" poster="work/orc-breakdown-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Turntable of the wax orc going from wireframe to sculpt to the final look"></video>
+            <figcaption><h3>Wax orc breakdown</h3><p>Wireframe, sculpt, final</p></figcaption>
+          </figure>
+          <div class="art"><img src="work/orc-fingers.webp" alt="Wax orc with his red fingers raised to his chin" width="1080" height="1350" loading="lazy"></div>
+          <div class="art"><img src="work/orc-face.webp" alt="Wax orc, close-up of the cracked porcelain face" width="1080" height="1350" loading="lazy"></div>
+          <div class="art"><img src="work/orc-portrait.webp" alt="Wax orc, portrait" width="1080" height="1350" loading="lazy"></div>
+        </div>
+
+        <figure class="piece reveal">
+          <div class="art film-ratio work-swap">
+            <video src="work/christmas-props.mp4" poster="work/christmas-props-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Christmas props: parasols, gingerbread men, sleigh wheelchair, candy cane karambits and a gingerbread sword, popping in one by one"></video>
+            <img src="work/christmas-props-lineup.webp" alt="Christmas props: parasols, gingerbread men, sleigh wheelchair, candy cane karambits and a gingerbread sword" width="2000" height="1125" loading="lazy" hidden>
+          </div>
+          <figcaption>
+            <div><h3>Christmas props</h3><p>Made for and owned by Asylum Life<br>Blender, Substance Painter</p></div>
+            <div class="switch" role="group" aria-label="Christmas props"><button type="button" aria-pressed="true">Video</button><button type="button" aria-pressed="false">Picture</button></div>
+          </figcaption>
+        </figure>
+
+        <div class="pair">
+          <figure class="piece reveal">
+            <div class="art viewer" data-model="models/necklace/necklace.glb" data-textures="models/necklace">
+              <canvas aria-label="3D view of the Ram Dagger Pendant. Drag to spin, scroll to zoom."></canvas>
+              <span class="viewer-loading">Loading 3D</span>
+              <div class="viewer-modes switch" role="group" aria-label="View mode">
+                <button type="button" data-mode="tex" aria-pressed="true">Textured</button>
+                <button type="button" data-mode="wire" aria-pressed="false">Wireframe</button>
+              </div>
+              <span class="viewer-tris"></span>
+              <span class="viewer-hint">Drag to spin</span>
+            </div>
+            <figcaption><div><h3>Ram Dagger Pendant</h3><p>UGC accessory<br>Blender, Substance Painter</p></div></figcaption>
+          </figure>
+          <figure class="piece reveal">
+            <div class="art meme"><img src="art/2.webp?v=2" alt="Meme of the leafy tree creature: Me when gyat Ohio sigma, step bro stop!" width="531" height="499" loading="lazy"></div>
+            <figcaption><div><h3>Tree creature</h3><p>Creatures<br>Blender, ZBrush, Substance Painter</p></div></figcaption>
+          </figure>
+        </div>
+        <p class="onward">
+          <a class="link" href="https://www.artstation.com/vyrzou" target="_blank" rel="noopener">More on ArtStation <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+          <a class="link" href="https://x.com/Vyrzou" target="_blank" rel="noopener">More on X <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+        </p>
       </div>
     </div>
   </section>
-
-  <div class="sigil-divider" aria-hidden="true"><i class="sigil chrome" style="--img:url(sigils/divider.webp)"></i></div>
 
   <section class="panel games" id="games">
-    <div class="wrap">
-      <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">Games</span><i class="spark"></i></div>
-      <p class="label reveal"><span>02</span> Games</p>
+    <div class="wrap open-head">
+      <div class="frame open" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><span class="frame-title">Games</span></div>
       <h2 class="reveal">Games I <em>work on</em></h2>
-      <div class="games-grid">
-      <article class="game reveal">
-        <a href="https://www.roblox.com/games/132352755769957/Asylum-Life" target="_blank" rel="noopener" aria-label="Open Asylum Life on Roblox">
-          <div class="game-media">
-            <img src="games/asylum-life.webp" alt="" width="768" height="432" loading="lazy">
-            <video src="games/asylum-life.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
-            <span class="game-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          </div>
-          <div class="game-info">
-            <img class="game-icon" src="games/asylum-life-icon.webp" alt="" width="44" height="44" loading="lazy">
-            <div>
-              <h3>Asylum Life</h3>
-              <p>Roleplay as a patient causing chaos or an orderly keeping the peace.</p>
-            </div>
-            <ul class="game-stats">
-              <li><strong>300M+</strong> visits</li>
-              <li><strong>3D Artist</strong> role</li>
-            </ul>
-          </div>
+    </div>
+    <div class="wrap">
+      <article class="game plate reveal">
+        <a class="game-media" href="https://www.roblox.com/games/132352755769957/Asylum-Life" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+          <img src="games/asylum-life.webp" alt="" width="768" height="432" loading="lazy">
+          <video src="games/asylum-life.mp4" muted loop playsinline preload="none"></video>
         </a>
+        <div class="plate-info">
+          <div class="game-name"><img src="games/asylum-life-icon.webp" alt="" width="52" height="52" loading="lazy"><h3>Asylum Life</h3></div>
+          <p>Roleplay as a patient causing chaos or an orderly keeping the peace.</p>
+          <dl><div><dt>Visits</dt><dd>300M+</dd></div><div><dt>Role</dt><dd>3D Artist</dd></div></dl>
+          <a class="link" href="https://www.roblox.com/games/132352755769957/Asylum-Life" target="_blank" rel="noopener" aria-label="Open Asylum Life on Roblox">Open on Roblox <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+        </div>
       </article>
-      <article class="game reveal">
-        <a href="https://www.roblox.com/games/111335412953190/Sudoku-Together" target="_blank" rel="noopener" aria-label="Open Sudoku Together on Roblox">
-          <div class="game-media">
-            <img src="games/sudoku-together.webp" alt="" width="768" height="432" loading="lazy">
-            <img class="shot2" src="games/sudoku-together-2.webp" alt="" width="768" height="432" loading="lazy">
-            <span class="game-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          </div>
-          <div class="game-info">
-            <img class="game-icon" src="games/sudoku-together-icon.webp" alt="" width="44" height="44" loading="lazy">
-            <div>
-              <h3>Sudoku Together</h3>
-              <p>Solve sudoku puzzles with friends. Made for fun with my studio.</p>
-            </div>
-            <ul class="game-stats">
-              <li><strong>78K+</strong> visits</li>
-              <li><strong>Creator</strong> role</li>
-            </ul>
-          </div>
+      <article class="game plate flip reveal">
+        <a class="game-media" href="https://www.roblox.com/games/111335412953190/Sudoku-Together" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+          <img src="games/sudoku-together.webp" alt="" width="768" height="432" loading="lazy">
+          <img class="shot2" src="games/sudoku-together-2.webp" alt="" width="768" height="432" loading="lazy">
         </a>
+        <div class="plate-info">
+          <div class="game-name"><img src="games/sudoku-together-icon.webp" alt="" width="52" height="52" loading="lazy"><h3>Sudoku Together</h3></div>
+          <p>Solve sudoku puzzles with friends. Made for fun with my studio.</p>
+          <dl><div><dt>Visits</dt><dd>78K+</dd></div><div><dt>Role</dt><dd>Creator</dd></div></dl>
+          <a class="link" href="https://www.roblox.com/games/111335412953190/Sudoku-Together" target="_blank" rel="noopener" aria-label="Open Sudoku Together on Roblox">Open on Roblox <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+        </div>
       </article>
-      </div>
-      <a class="more reveal" href="https://www.roblox.com/communities/481567712/Solve" target="_blank" rel="noopener">My studio: .Solve <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <p class="onward"><a class="link" href="https://www.roblox.com/communities/481567712/Solve" target="_blank" rel="noopener">My studio: .Solve <svg aria-hidden="true"><use href="#i-out"/></svg></a></p>
     </div>
   </section>
-
-  <div class="sigil-divider" aria-hidden="true"><i class="sigil chrome" style="--img:url(sigils/divider.webp)"></i></div>
 
   <!-- Requiem: a look at the music player. On purpose there is no link or download here. -->
   <section class="panel requiem" id="requiem">
-    <div class="wrap">
-      <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">Requiem</span><i class="spark"></i></div>
-      <p class="label reveal"><span>03</span> App</p>
+    <div class="wrap open-head">
+      <div class="frame open" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><span class="frame-title">Requiem</span></div>
       <div class="rq-head reveal">
-        <img class="rq-eye" src="requiem/eye.webp" alt="" width="160" height="160" loading="lazy">
+        <img src="requiem/eye.webp" alt="" width="160" height="160" loading="lazy">
         <div>
           <h2>Sound beyond <em>silence.</em></h2>
           <p>Requiem is a music player I made for Windows. This is just a peek.</p>
         </div>
       </div>
+    </div>
+    <div class="wrap">
       <div class="rq reveal" id="rq">
         <div class="rq-window" id="rq-window" role="tabpanel" aria-labelledby="rq-t0">
           <video data-k="home" src="requiem/home.mp4" poster="requiem/home.webp" muted playsinline preload="none" aria-hidden="true"></video>
@@ -442,159 +218,116 @@
           <video data-k="profile" src="requiem/profile.mp4" muted playsinline preload="none" aria-hidden="true"></video>
           <div class="rq-themes" data-k="themes"></div>
         </div>
-        <div class="rq-tabs" role="tablist" aria-label="Parts of Requiem">
-          <button type="button" role="tab" id="rq-t0" aria-controls="rq-window" aria-selected="true" data-k="home" data-text="Playlists, mixes and something new every day.">Library</button>
-          <button type="button" role="tab" id="rq-t1" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="search" data-text="Find any song, album or artist and play it right away.">Search</button>
-          <button type="button" role="tab" id="rq-t2" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="lyrics" data-text="Lyrics move with the song and can fill the whole window.">Lyrics</button>
-          <button type="button" role="tab" id="rq-t3" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="pit" data-text="Start a Pit and friends hear the same song at the same moment.">Pits</button>
-          <button type="button" role="tab" id="rq-t4" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="profile" data-text="Profiles with ready-made looks, or your own colors.">Profiles</button>
-          <button type="button" role="tab" id="rq-t5" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="themes" data-text="One app, many moods. Pick one:">Themes</button>
+        <div class="rq-side">
+          <div class="rq-tabs" role="tablist" aria-label="Parts of Requiem">
+            <button type="button" role="tab" id="rq-t0" aria-controls="rq-window" aria-selected="true" data-k="home" data-text="Playlists, mixes and something new every day.">Library</button>
+            <button type="button" role="tab" id="rq-t1" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="search" data-text="Find any song, album or artist and play it right away.">Search</button>
+            <button type="button" role="tab" id="rq-t2" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="lyrics" data-text="Lyrics move with the song and can fill the whole window.">Lyrics</button>
+            <button type="button" role="tab" id="rq-t3" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="pit" data-text="Start a Pit and friends hear the same song at the same moment.">Pits</button>
+            <button type="button" role="tab" id="rq-t4" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="profile" data-text="Profiles with ready-made looks, or your own colors.">Profiles</button>
+            <button type="button" role="tab" id="rq-t5" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="themes" data-text="One app, many moods. Pick one:">Themes</button>
+          </div>
+          <div class="rq-foot">
+            <p id="rq-text">Playlists, mixes and something new every day.</p>
+            <div class="rq-chips" id="rq-chips" role="group" aria-label="Theme" hidden></div>
+          </div>
         </div>
-        <div class="rq-foot">
-          <p id="rq-text">Playlists, mixes and something new every day.</p>
-          <div class="rq-chips" id="rq-chips" role="group" aria-label="Theme" hidden></div>
-        </div>
-        <small class="rq-note">Demo profiles. Songs and covers belong to their artists.</small>
       </div>
+      <p class="note">Demo profiles. Songs and covers belong to their artists.</p>
     </div>
   </section>
 
-  <div class="sigil-divider" aria-hidden="true"><i class="sigil chrome" style="--img:url(sigils/divider.webp)"></i></div>
+  <div class="sigil-divider" aria-hidden="true"><i class="chrome" style="--img:url(/sigils/divider.webp)"></i></div>
 
-  <section class="panel work" id="work">
-    <div class="wrap">
-      <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">Selected Work</span><i class="spark"></i></div>
-      <p class="label reveal"><span>04</span> Work</p>
-      <h2 class="reveal">Selected <em>work</em></h2>
-      <div class="work-grid feature">
-        <figure class="work-card reveal work-wide">
-          <div class="work-media"><video src="work/orc.mp4" poster="work/orc-poster.webp" width="1600" height="900" muted loop playsinline preload="none" aria-label="Animated render of an orc with a porcelain body and torn red wax flesh"></video></div>
-          <figcaption><strong>Wax orc</strong><small>Character, textures, rig and animation &middot; ZBrush, Blender</small></figcaption>
-        </figure>
-        <figure class="work-card reveal work-wide">
-          <div class="work-strip">
-            <div class="work-media"><img src="work/orc-portrait.webp" alt="Wax orc, portrait" width="1080" height="1350" loading="lazy"></div>
-            <div class="work-media"><img src="work/orc-fingers.webp" alt="Wax orc with his red fingers raised to his chin" width="1080" height="1350" loading="lazy"></div>
-            <div class="work-media"><img src="work/orc-face.webp" alt="Wax orc, close-up of the cracked porcelain face" width="1080" height="1350" loading="lazy"></div>
-            <div class="work-media"><img src="work/orc-body.webp" alt="Wax orc, upper body with red tendrils" width="1080" height="1350" loading="lazy"></div>
-          </div>
-        </figure>
-        <figure class="work-card reveal">
-          <div class="work-media wide"><video src="work/orc-breakdown.mp4" poster="work/orc-breakdown-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Turntable of the wax orc going from wireframe to sculpt to the final look"></video></div>
-          <figcaption><strong>Wax orc breakdown</strong><small>Wireframe, sculpt, final</small></figcaption>
-        </figure>
-        <figure class="work-card reveal">
-          <div class="work-media work-swap">
-            <video src="work/christmas-props.mp4" poster="work/christmas-props-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Christmas props: parasols, gingerbread men, sleigh wheelchair, candy cane karambits and a gingerbread sword, popping in one by one"></video>
-            <img src="work/christmas-props-lineup.webp" alt="Christmas props: parasols, gingerbread men, sleigh wheelchair, candy cane karambits and a gingerbread sword" width="2000" height="1125" loading="lazy" hidden>
-          </div>
-          <figcaption><strong>Christmas props</strong><small>Made for Asylum Life</small><small class="owner">Owned by Asylum Life</small><small class="owner">Blender, Substance Painter</small></figcaption>
-          <div class="swap" role="group" aria-label="Christmas props"><button type="button" aria-pressed="true">Video</button><button type="button" aria-pressed="false">Picture</button></div>
-        </figure>
-        <figure class="work-card reveal" data-cat="creatures">
-          <div class="work-media natural"><img src="art/2.webp?v=2" alt="Meme of the leafy tree creature: Me when gyat Ohio sigma, step bro stop!" width="531" height="499" loading="lazy"></div>
-          <figcaption><strong>Tree creature</strong><small>Creatures &middot; Blender, ZBrush, Substance Painter</small></figcaption>
-        </figure>
-        <figure class="work-card reveal">
-          <div class="work-media natural viewer" data-model="models/necklace/necklace.glb" data-textures="models/necklace">
-            <canvas aria-label="3D view of the Ram Dagger Pendant. Drag to spin, scroll to zoom."></canvas>
-            <span class="viewer-loading">Loading 3D</span>
-            <div class="viewer-modes" role="group" aria-label="View mode">
-              <button type="button" data-mode="tex" aria-pressed="true">Textured</button>
-              <button type="button" data-mode="wire" aria-pressed="false">Wireframe</button>
-            </div>
-            <span class="viewer-tris"></span>
-            <span class="viewer-hint">Drag to spin</span>
-          </div>
-          <figcaption><strong>Ram Dagger Pendant</strong><small>UGC accessory &middot; Blender, Substance Painter</small></figcaption>
-        </figure>
+  <section class="panel about" id="about">
+    <div class="wrap open-head">
+      <div class="frame open" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><span class="frame-title">About</span></div>
+    </div>
+    <div class="wrap about-grid quiet">
+      <figure class="portrait reveal">
+        <img src="oc/1.webp" alt="Vyr in shadow with one red horn and red eyes" width="1065" height="1100" loading="lazy">
+      </figure>
+      <div class="about-copy reveal">
+        <h2>Hi, I&rsquo;m <em>Vyr.</em></h2>
+        <p class="lead">I&rsquo;m a mediocre 3D artist who enjoys dabbling in all kinds of creative work, from character art to rigging and environment design.</p>
+        <div class="skills-head">
+          <h3 class="label">Skills &amp; experience</h3>
+          <span class="peek-pair" id="peek-pair" hidden>
+            <img class="peek-bf" src="izzi.png" alt="Izziworld" width="150" height="150">
+            <span class="peek-heart" aria-hidden="true">&hearts;</span>
+          </span>
+          <img class="peek" src="oc/4.webp" alt="" width="1400" height="1288" loading="lazy">
+        </div>
+        <ul class="skills">
+          <li><span>General 3D Art</span><small>Production level</small><i class="meter" style="--n:3" aria-hidden="true"><b></b><b></b><b></b></i></li>
+          <li><span>Character Art</span><small>Intermediate</small><i class="meter" style="--n:2" aria-hidden="true"><b></b><b></b><b class="off"></b></i></li>
+          <li><span>Rigging &amp; Animation</span><small>Intermediate</small><i class="meter" style="--n:2" aria-hidden="true"><b></b><b></b><b class="off"></b></i></li>
+          <li><span>Environmental Art</span><small>Entry level</small><i class="meter" style="--n:1" aria-hidden="true"><b></b><b class="off"></b><b class="off"></b></i></li>
+          <li><span>Hard Surface</span><small>Entry level</small><i class="meter" style="--n:1" aria-hidden="true"><b></b><b class="off"></b><b class="off"></b></i></li>
+        </ul>
+        <h3 class="label">My toolkit</h3>
+        <ul class="tags" aria-label="Tools">
+          <li class="tag">Blender</li><li class="tag">ZBrush</li><li class="tag">Substance Painter</li><li class="tag">3D-Coat</li><li class="tag">Roblox Studio</li><li class="tag">Plasticity</li><li class="tag">Clip Studio Paint</li>
+        </ul>
       </div>
-      <a class="more reveal" href="https://www.artstation.com/vyrzou" target="_blank" rel="noopener">More on ArtStation <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      <a class="more reveal" href="https://x.com/Vyrzou" target="_blank" rel="noopener">More on X <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
   </section>
-
-  <div class="sigil-divider" aria-hidden="true"><i class="sigil chrome" style="--img:url(sigils/divider.webp)"></i></div>
 
   <section class="panel process" id="process">
-    <div class="wrap">
-      <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">Process</span><i class="spark"></i></div>
-      <p class="label reveal"><span>05</span> Process</p>
-      <h2 class="reveal">From sketch <em>to Roblox.</em></h2>
-      <p class="sub-left reveal">Every model goes through the same six steps, so it lands in game clean and ready to use.</p>
+    <div class="wrap open-head">
+      <div class="frame open" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><span class="frame-title">Process</span></div>
+    </div>
+    <div class="wrap process-grid quiet">
+      <div class="process-head reveal">
+        <h2>From sketch <em>to Roblox.</em></h2>
+        <p class="lead">Every model goes through the same six steps, so it lands in game clean and ready to use.</p>
+      </div>
       <ol class="steps">
-        <li class="step reveal"><b>01</b><h3>Reference &amp; sketch</h3><p>Gather references and sketch the silhouette so it reads before any polygons exist.</p><span class="tool">Clip Studio Paint</span></li>
-        <li class="step reveal"><b>02</b><h3>Blockout</h3><p>Simple shapes to test size and proportions early, while changes are still cheap.</p><span class="tool">Blender</span></li>
-        <li class="step reveal"><b>03</b><h3>Sculpt</h3><p>Forms, folds and secondary detail sculpted in high resolution.</p><span class="tool">ZBrush</span></li>
-        <li class="step reveal"><b>04</b><h3>Retopo &amp; UVs</h3><p>A clean low-poly mesh that fits the budget, with tidy UV layouts.</p><span class="tool">Blender</span></li>
-        <li class="step reveal"><b>05</b><h3>Texturing</h3><p>Colour, wear and materials that give the model some history.</p><span class="tool">Substance Painter</span><span class="tool">3D-Coat</span></li>
-        <li class="step reveal"><b>06</b><h3>Rig &amp; in game</h3><p>Rigged, imported and checked in Roblox Studio under real lighting.</p><span class="tool">Roblox Studio</span></li>
+        <li class="reveal"><b>I</b><div><h3>Reference &amp; sketch</h3><p>Gather references and sketch the silhouette so it reads before any polygons exist.</p></div><span class="tags"><span class="tag">Clip Studio Paint</span></span></li>
+        <li class="reveal"><b>II</b><div><h3>Blockout</h3><p>Simple shapes to test size and proportions early, while changes are still cheap.</p></div><span class="tags"><span class="tag">Blender</span></span></li>
+        <li class="reveal"><b>III</b><div><h3>Sculpt</h3><p>Forms, folds and secondary detail sculpted in high resolution.</p></div><span class="tags"><span class="tag">ZBrush</span></span></li>
+        <li class="reveal"><b>IV</b><div><h3>Retopo &amp; UVs</h3><p>A clean low-poly mesh that fits the budget, with tidy UV layouts.</p></div><span class="tags"><span class="tag">Blender</span></span></li>
+        <li class="reveal"><b>V</b><div><h3>Texturing</h3><p>Colour, wear and materials that give the model some history.</p></div><span class="tags"><span class="tag">Substance Painter</span><span class="tag">3D-Coat</span></span></li>
+        <li class="reveal"><b>VI</b><div><h3>Rig &amp; in game</h3><p>Rigged, imported and checked in Roblox Studio under real lighting.</p></div><span class="tags"><span class="tag">Roblox Studio</span></span></li>
       </ol>
     </div>
-    <div class="marquee band" aria-hidden="true">
-      <div class="marquee-track">
-        <ul><li>Characters</li><li>Rigging</li><li>Creatures</li><li>Props</li><li>Environments</li><li>UGC</li></ul>
-        <ul><li>Characters</li><li>Rigging</li><li>Creatures</li><li>Props</li><li>Environments</li><li>UGC</li></ul>
-      </div>
-      <div class="marquee-track reverse">
-        <ul><li>Stylized</li><li>Game-ready</li><li>Hand-painted</li><li>PBR</li><li>Roblox</li><li>Low-poly</li></ul>
-        <ul><li>Stylized</li><li>Game-ready</li><li>Hand-painted</li><li>PBR</li><li>Roblox</li><li>Low-poly</li></ul>
+    <div class="band" aria-hidden="true">
+      <div class="band-track">
+        <ul><li>Characters</li><li>Rigging</li><li>Creatures</li><li>Props</li><li>Environments</li><li>UGC</li><li>Stylized</li><li>Game-ready</li><li>Hand-painted</li><li>PBR</li><li>Roblox</li><li>Low-poly</li></ul>
+        <ul><li>Characters</li><li>Rigging</li><li>Creatures</li><li>Props</li><li>Environments</li><li>UGC</li><li>Stylized</li><li>Game-ready</li><li>Hand-painted</li><li>PBR</li><li>Roblox</li><li>Low-poly</li></ul>
       </div>
     </div>
   </section>
 
-  <div class="sigil-divider" aria-hidden="true"><i class="sigil chrome" style="--img:url(sigils/divider.webp)"></i></div>
+  <div class="sigil-divider" aria-hidden="true"><i class="chrome" style="--img:url(/sigils/divider.webp)"></i></div>
 
   <section class="panel contact" id="contact">
     <div class="wrap">
-      <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">Contact</span><i class="spark"></i></div>
-      <p class="label reveal"><span>06</span> Contact</p>
-      <h2 class="reveal big">Hello my <em>alphas.</em></h2>
-      <p class="sub reveal">Email or Discord is the best way to reach me.</p>
-      <div class="cards">
-        <a class="card-link reveal primary wide" href="mailto:vyrzou@gmail.com">
-          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v9.6h14V7.4l-7 5.1zM6.6 7l5.4 3.9L17.4 7z"/></svg></span>
-          <span class="who"><strong>vyrzou@gmail.com</strong><small>Email me</small></span>
-          <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </a>
-        <a class="card-link reveal primary" href="https://discord.com/users/1084630629381050388" target="_blank" rel="noopener">
-          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.32 4.37A19.8 19.8 0 0 0 15.4 2.85a13.7 13.7 0 0 0-.63 1.29 18.4 18.4 0 0 0-5.5 0 13.3 13.3 0 0 0-.64-1.29 19.7 19.7 0 0 0-4.92 1.52C.6 9.05-.24 13.6.18 18.1a19.9 19.9 0 0 0 6.03 3.05c.49-.66.92-1.37 1.3-2.1a12.9 12.9 0 0 1-2.04-.98c.17-.13.34-.26.5-.39a14.2 14.2 0 0 0 12.06 0c.16.14.33.27.5.39-.65.39-1.33.71-2.05.98.38.74.81 1.44 1.3 2.1a19.8 19.8 0 0 0 6.04-3.05c.5-5.21-.84-9.73-3.5-13.73zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.96 0c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z"/></svg></span>
-          <span class="who"><strong>Discord</strong><small>Message me</small></span>
-          <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </a>
-        <a class="card-link reveal" href="https://www.roblox.com/users/640519287/profile" target="_blank" rel="noopener">
-          <img class="ic" src="roblox.png" alt="" width="44" height="44">
-          <span class="who"><strong>Vyr</strong><small>@Vyrzou on Roblox</small></span>
-          <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </a>
-        <a class="card-link reveal" href="https://x.com/Vyrzou" target="_blank" rel="noopener">
-          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg></span>
-          <span class="who"><strong>X</strong><small>@Vyrzou</small></span>
-          <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </a>
-        <a class="card-link reveal" href="https://www.artstation.com/vyrzou" target="_blank" rel="noopener">
-          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 17.72l2.03 3.5a2.42 2.42 0 0 0 2.16 1.34h13.46l-2.8-4.84zm24 .03c0-.49-.14-.94-.39-1.32L15.73 2.73a2.42 2.42 0 0 0-2.14-1.29H9.42l12.18 21.1 1.92-3.33c.38-.63.48-.92.48-1.47zM12.87 14.29L7.43 4.86l-5.44 9.43z"/></svg></span>
-          <span class="who"><strong>ArtStation</strong><small>@vyrzou</small></span>
-          <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </a>
-        <a class="card-link reveal wide" href="https://reverieproductions.studio/" target="_blank" rel="noopener">
-          <img class="ic" src="reverie.png" alt="" width="44" height="44">
-          <span class="who"><strong>Reverie Productions</strong><small>3D Artist</small></span>
-          <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </a>
-      </div>
-      <div class="copy-row reveal">
-        <span>Prefer to copy it?</span>
-        <button type="button" class="copy-btn" data-copy="vyrzou@gmail.com">vyrzou@gmail.com <b>Copy</b></button>
+      <div class="contact-box">
+        <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">Contact</span></div>
+        <h2 class="reveal">Hello my <em>alphas.</em></h2>
+        <p class="lead reveal">Email or Discord is the best way to reach me.</p>
+        <p class="email reveal"><a href="mailto:vyrzou@gmail.com">vyrzou@gmail.com</a></p>
+        <div class="actions reveal">
+          <a class="btn steel" href="mailto:vyrzou@gmail.com">Email me</a>
+          <button type="button" class="btn copy-btn" data-copy="vyrzou@gmail.com" aria-label="Copy my email address"><b>Copy</b></button>
+          <a class="btn" href="https://discord.com/users/1084630629381050388" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-discord"/></svg>Discord</a>
+        </div>
+        <div class="elsewhere reveal">
+          <a href="https://www.roblox.com/users/640519287/profile" target="_blank" rel="noopener"><img src="roblox.png" alt="" width="44" height="44"><span><strong>Vyr</strong><small>@Vyrzou on Roblox</small></span><svg class="arrow" aria-hidden="true"><use href="#i-out"/></svg></a>
+          <a href="https://x.com/Vyrzou" target="_blank" rel="noopener"><i><svg aria-hidden="true"><use href="#i-x"/></svg></i><span><strong>X</strong><small>@Vyrzou</small></span><svg class="arrow" aria-hidden="true"><use href="#i-out"/></svg></a>
+          <a href="https://www.artstation.com/vyrzou" target="_blank" rel="noopener"><i><svg aria-hidden="true"><use href="#i-artstation"/></svg></i><span><strong>ArtStation</strong><small>@vyrzou</small></span><svg class="arrow" aria-hidden="true"><use href="#i-out"/></svg></a>
+          <a href="https://reverieproductions.studio/" target="_blank" rel="noopener"><img src="reverie.png" alt="" width="44" height="44"><span><strong>Reverie Productions</strong><small>3D Artist</small></span><svg class="arrow" aria-hidden="true"><use href="#i-out"/></svg></a>
+        </div>
       </div>
       <footer class="site-footer">
         <img class="wave" src="oc/5.webp" alt="" width="474" height="494" loading="lazy">
-        <a class="back-up" href="#top" aria-label="Back to the top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <p>vyrzou.com</p>
-        <small>Character art commissioned from other artists.</small>
+        <p>vyrzou.com<br><small>Character art commissioned from other artists.</small></p>
+        <a class="link back-up" href="#top">Back to top <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
       </footer>
     </div>
   </section>
+  </main>
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged art" hidden>
     <img id="lb-img" alt="">
@@ -621,13 +354,13 @@
         <span class="couple-heart">&hearts;</span>
         <span class="couple-ring"><img class="couple-him" src="izzi.png" alt="" width="150" height="150"></span>
       </div>
-      <i class="sigil chrome secret-sigil" style="--img:url(sigils/divider.webp)" aria-hidden="true"></i>
+      <i class="chrome secret-sigil" style="--img:url(/sigils/divider.webp)" aria-hidden="true"></i>
       <h2 id="secret-title">This is my <em>boyfriend.</em></h2>
       <p class="bf-name"><strong>Izziworld</strong> 3D modeling, texturing &amp; rigging</p>
-      <ul class="chips bf-links">
-        <li><a href="https://x.com/IzziworldRBLX" target="_blank" rel="noopener">X</a></li>
-        <li><a href="https://www.artstation.com/izziworld" target="_blank" rel="noopener">ArtStation</a></li>
-        <li><a href="https://www.roblox.com/users/2316359785/profile" target="_blank" rel="noopener">Roblox</a></li>
+      <ul class="tags bf-links">
+        <li><a href="https://x.com/IzziworldRBLX" target="_blank" rel="noopener" class="tag">X</a></li>
+        <li><a href="https://www.artstation.com/izziworld" target="_blank" rel="noopener" class="tag">ArtStation</a></li>
+        <li><a href="https://www.roblox.com/users/2316359785/profile" target="_blank" rel="noopener" class="tag">Roblox</a></li>
       </ul>
     </div>
   </div>
@@ -657,7 +390,7 @@
           <svg class="i-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zm12.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg>
         </button>
         <input type="range" id="np-volume" min="0" max="100" value="40" aria-label="Volume">
-        <span class="skip">
+        <span class="np-skip">
           <button type="button" id="np-prev" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
           <button type="button" id="np-next" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
         </span>
@@ -665,6 +398,8 @@
     </div>
   </div>
 
+  <script src="/shell.js?v=1"></script>
+  <script src="/ambience.js?v=1"></script>
   <script>
     // Background song from YouTube, with a now-playing box in the corner.
     // It starts paused; visitors press play in the box.
@@ -761,14 +496,14 @@
     // Fade the art in as it scrolls into view.
     const io = new IntersectionObserver(entries => {
       for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    }, { threshold: 0.15 });
+    }, { threshold: 0.12 });
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
     // Click a picture to see it big. Esc or clicking outside closes; arrow keys switch.
     const lb = document.getElementById('lightbox');
     const lbImg = document.getElementById('lb-img');
     const lbVid = document.getElementById('lb-vid');
-    const arts = [...document.querySelectorAll('.work-grid img, .work-grid video')];   // only the work art opens big
+    const arts = [...document.querySelectorAll('.works img, .works video')];   // only the work art opens big
     let current = 0, lastFocus = null;
 
     function openArt(i) {
@@ -820,7 +555,7 @@
     });
 
     // Work videos play only while on screen. Reduced motion: they stay still until opened.
-    const films = [...document.querySelectorAll('.work-grid video')];
+    const films = [...document.querySelectorAll('.works video')];
     const stillOnly = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const filmIo = new IntersectionObserver(es => es.forEach(e => {
       e.target.seen = e.isIntersecting;
@@ -831,7 +566,7 @@
     // Video / Picture buttons on the Christmas cards
     document.querySelectorAll('.work-swap').forEach(box => {
       const parts = [box.querySelector('video'), box.querySelector('img')];
-      const btns = [...box.parentElement.querySelectorAll('.swap button')];
+      const btns = [...box.parentElement.querySelectorAll('.switch button')];
       btns.forEach((b, i) => b.addEventListener('click', () => {
         parts.forEach((p, k) => { p.hidden = k !== i; });
         btns.forEach((o, k) => o.setAttribute('aria-pressed', k === i));
@@ -839,8 +574,8 @@
       }));
     });
 
-    // One scroll (wheel, keys or the arrows) glides from one section to the next.
-    // Inside a section taller than the screen, scrolling works normally until its edge.
+    // Menu links glide to their section. The wheel only glides between the opening screen and the work;
+    // everywhere else the page scrolls like any other page.
     const sections = [...document.querySelectorAll('.panel')];
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let gliding = false;
@@ -862,51 +597,17 @@
       })(t0);
     }
 
-    function currentIndex() {
-      let i = 0;
-      sections.forEach((sec, n) => { if (sec.offsetTop <= scrollY + 4) i = n; });
-      return i;
-    }
-
-    // Returns true if it handled the move.
-    function step(dir) {
-      const i = currentIndex(), sec = sections[i];
-      const top = sec.offsetTop, bottom = top + sec.offsetHeight;
-      if (dir > 0) {
-        if (scrollY + innerHeight < bottom - 4) {
-          // Still more of this section below; glide to the next section only if it starts on screen.
-          return false;
-        }
-        if (i + 1 < sections.length) { glideTo(sections[i + 1].offsetTop); return true; }
-        return false;
-      } else {
-        if (scrollY > top + 4) return false;
-        if (i > 0) {
-          const prev = sections[i - 1];
-          glideTo(Math.max(prev.offsetTop, top - innerHeight));
-          return true;
-        }
-        return false;
-      }
-    }
-
     addEventListener('wheel', e => {
-      if (!lb.hidden || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      if (!lb.hidden || !secret.hidden || e.ctrlKey || document.body.classList.contains('menu-open') || document.documentElement.classList.contains('viewer-open') || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
       if (gliding) { e.preventDefault(); return; }
-      if (step(e.deltaY > 0 ? 1 : -1)) e.preventDefault();
+      const work = sections[1].offsetTop;
+      if (e.deltaY > 0 && scrollY < 4 && innerHeight >= work - 4) { e.preventDefault(); glideTo(work); }
+      else if (e.deltaY < 0 && scrollY > 4 && scrollY <= work + 4) { e.preventDefault(); glideTo(0); }
     }, { passive: false });
-
-    addEventListener('keydown', e => {
-      if (!lb.hidden || (e.target.closest && e.target.closest('input, button'))) return;
-      const down = ['ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey);
-      const up = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
-      if (gliding && (down || up)) { e.preventDefault(); return; }
-      if ((down && step(1)) || (up && step(-1))) e.preventDefault();
-    });
 
     document.querySelectorAll('a[href^="#"]').forEach(a => {
       const target = document.querySelector(a.hash);
-      if (target) a.addEventListener('click', e => { e.preventDefault(); glideTo(target.offsetTop); });
+      if (target) a.addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', a.hash === '#top' ? location.pathname : a.hash); glideTo(target.offsetTop); });
     });
 
     // As you scroll, highlight the current section in the top bar.
@@ -915,7 +616,11 @@
       ticking = false;
       let i = 0;
       sections.forEach((sec, n) => { if (sec.offsetTop <= scrollY + innerHeight * 0.45) i = n; });
-      document.querySelectorAll('.topbar nav a').forEach(a => a.classList.toggle('active', a.hash === '#' + sections[i].id));
+      document.querySelectorAll('.topbar nav a[href^="#"]').forEach(a => {
+        const on = a.hash === '#' + sections[i].id;
+        a.classList.toggle('active', on);
+        if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
     }
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
     onScroll();
@@ -1000,26 +705,13 @@
       if (typed === 'izzi') openSecret();
     });
 
-    // Number keys 1-6 jump to a section, like the key hints in the top bar.
+    // Number keys 1-6 jump to a section, in page order.
     addEventListener('keydown', e => {
       if (e.ctrlKey || e.metaKey || e.altKey || !lb.hidden || !secret.hidden) return;
       if (e.target.closest && e.target.closest('input, textarea')) return;
       const n = '123456'.indexOf(e.key);
       if (n >= 0 && sections[n + 1]) glideTo(sections[n + 1].offsetTop);
     });
-
-    // Pictures lean toward the mouse a little, like the angled game-menu panels.
-    if (canHover && !reduce) {
-      document.querySelectorAll('.game-media, .portrait img, .work-media:not(.viewer)').forEach(el => {
-        el.addEventListener('pointermove', e => {
-          const r = el.getBoundingClientRect();
-          const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-          el.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg');
-          el.style.setProperty('--rx', (-y * 8).toFixed(2) + 'deg');
-        });
-        el.addEventListener('pointerleave', () => { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); });
-      });
-    }
 
     // Requiem showcase: short silent clips of the real app, one per tab. They move on by
     // themselves until a visitor picks a tab; then that one repeats. Only runs while on screen.
@@ -1107,11 +799,11 @@
       setTimeout(hide, 4000);   // never get stuck
     }
 
-    // Top bar turns into a floating capsule once you scroll.
-    const topbar = document.querySelector('.topbar');
-    const capsule = () => topbar.classList.toggle('scrolled', scrollY > 40);
-    addEventListener('scroll', capsule, { passive: true });
-    capsule();
+    // The music player steps back to just its cover once you leave the opening screen. Hover it, tab to it
+    // or (on phones) press play and the rest comes back.
+    const stepBack = () => np.classList.toggle('compact', scrollY > innerHeight * 0.35);
+    addEventListener('scroll', stepBack, { passive: true });
+    stepBack();
 
     // Numbers count up when they come into view.
     const countIO = new IntersectionObserver(entries => {
@@ -1129,21 +821,6 @@
       }
     }, { threshold: 0.6 });
     document.querySelectorAll('.count').forEach(el => countIO.observe(el));
-
-    // Work filters: counts on each button, click to show one category.
-    const workCards = [...document.querySelectorAll('.work-card')];
-    document.querySelectorAll('.filter').forEach(btn => {
-      const f = btn.dataset.f;
-      btn.querySelector('span').textContent = f === 'all' ? workCards.length : workCards.filter(c => c.dataset.cat === f).length;
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', b === btn); });
-        workCards.forEach(c => {
-          const show = f === 'all' || c.dataset.cat === f;
-          c.hidden = !show;
-          if (show) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
-        });
-      });
-    });
 
     // Copy email button with a little toast.
     const toast = document.getElementById('toast');
@@ -1210,24 +887,10 @@
       playSong(songIndex - 1);
     });
 
-    // Light / dark mode: sun and moon button in the top right, remembered per visitor.
-    const themeBtn = document.getElementById('theme-btn');
-    function setThemeLabel() {
-      const light = document.documentElement.dataset.theme === 'light';
-      themeBtn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-    }
-    themeBtn.addEventListener('click', () => {
-      const light = document.documentElement.dataset.theme !== 'light';
-      if (light) document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
-      try { localStorage.setItem('vyrzou-theme', light ? 'light' : 'dark'); } catch (e) {}
-      setThemeLabel();
-    });
-    setThemeLabel();
-
     // Keep the label honest if YouTube changes mute state on its own.
     setInterval(update, 1000);
   </script>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-  <script type="module" src="viewer.js?v=5"></script>
+  <script type="module" src="viewer.js?v=6"></script>
 </body>
 </html>
