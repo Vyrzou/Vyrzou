@@ -1,18 +1,18 @@
 // 3D model viewer for the Work cards: drag to spin, scroll to zoom, Textured / Wireframe buttons.
-// Loads three.js only when a viewer scrolls into view.
+// Loads three.js a screen or so before the viewer comes into view, so nothing stalls when it does.
 
 document.querySelectorAll('.viewer[data-model]').forEach(box => {
   const io = new IntersectionObserver(entries => {
     if (entries.some(e => e.isIntersecting)) { io.disconnect(); start(box); }
-  }, { rootMargin: '200px' });
+  }, { rootMargin: '1400px' });
   io.observe(box);
 });
 
 async function start(box) {
-  const THREE = await import('three');
-  const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
-  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-  const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+  const [THREE, { OrbitControls }, { GLTFLoader }, { RoomEnvironment }] = await Promise.all([
+    import('three'), import('three/addons/controls/OrbitControls.js'),
+    import('three/addons/loaders/GLTFLoader.js'), import('three/addons/environments/RoomEnvironment.js')]);
+  const pause = () => new Promise(r => setTimeout(r, 30));   // give the page a few frames between heavy steps
 
   const dir = box.dataset.textures;
   const canvas = box.querySelector('canvas');
@@ -24,9 +24,11 @@ async function start(box) {
   renderer.localClippingEnabled = true;    // for the split line between Textured and Wireframe
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  await pause();
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  await pause();
   const sun = new THREE.DirectionalLight(0xffffff, 1.6);
   sun.position.set(2, 3, 4);
   scene.add(sun);
@@ -42,9 +44,10 @@ async function start(box) {
   controls.addEventListener('start', () => { controls.autoRotate = false; });
 
   // Textures (Substance export: base colour, metal, roughness, normal)
-  const tl = new THREE.TextureLoader();
+  const tl = new THREE.TextureLoader(), loads = [];
   const tex = (name, srgb) => {
-    const t = tl.load(`${dir}/${name}.webp`);
+    let done; loads.push(new Promise(r => { done = r; }));
+    const t = tl.load(`${dir}/${name}.webp`, async x => { try { await x.image.decode(); } catch (e) {} done(x); }, undefined, () => done());
     t.flipY = false;                       // glTF UV convention
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
@@ -87,6 +90,7 @@ async function start(box) {
     o.add(alt);
     o.add(new THREE.Mesh(g, glowMat));                   // the glow on the split line
   });
+  await pause();
   const pivot = new THREE.Group();                       // spins and scales the model for the intro
   pivot.add(model);
   scene.add(pivot);
@@ -288,6 +292,10 @@ async function start(box) {
   }
   new ResizeObserver(resize).observe(canvas);
   resize();
+
+  // Send the textures over one at a time and build the shaders in the background before the first picture
+  for (const t of await Promise.all(loads)) if (t) { renderer.initTexture(t); await pause(); }
+  if (renderer.compileAsync) await renderer.compileAsync(scene, camera).catch(() => {});
 
   // Only draw while the card is on screen
   let visible = true;

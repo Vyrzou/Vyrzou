@@ -19,6 +19,10 @@
   addEventListener('load', ask);
   onScroll();
 
+  // Decorations off screen hold still, so only what you can see costs anything
+  const restIo = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('resting', !e.isIntersecting)), { rootMargin: '80px' });
+  document.querySelectorAll('.frame, .chrome, .band').forEach(el => restIo.observe(el));
+
   // Sun / moon button, remembered per visitor
   const themeBtn = document.getElementById('theme-btn');
   const label = () => themeBtn.setAttribute('aria-label', root.dataset.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');

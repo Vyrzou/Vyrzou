@@ -25,8 +25,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Italianno&display=swap" rel="stylesheet">
   <script>try { if (localStorage.getItem('vyrzou-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
-  <link rel="stylesheet" href="/base.css?v=1">
-  <link rel="stylesheet" href="style.css?v=71">
+  <link rel="stylesheet" href="/base.css?v=2">
+  <link rel="stylesheet" href="style.css?v=72">
 </head>
 <body>
   <a class="skip-link" href="#work">Skip to the work</a>
@@ -102,113 +102,107 @@
   </section>
 
   <section class="panel work" id="work">
-    <div class="wrap open-head">
-      <div class="frame open" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><span class="frame-title">Work</span></div>
+    <div class="wrap"><div class="sheet">
+      <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">Work</span></div>
       <h2 class="reveal">Selected <em>work</em></h2>
-    </div>
-    <div class="works">
-      <!-- The orc: a full-width film, then a mosaic of stills around the breakdown -->
-      <figure class="film">
-        <video src="work/orc.mp4" poster="work/orc-poster.webp" width="1600" height="900" muted loop playsinline preload="none" aria-label="Animated render of an orc with a porcelain body and torn red wax flesh"></video>
-        <figcaption class="wrap"><h3>Wax orc</h3><p>Character, textures, rig and animation<br>ZBrush, Blender</p></figcaption>
-      </figure>
-      <div class="wrap">
-        <div class="mosaic reveal">
-          <div class="art tall"><img src="work/orc-body.webp" alt="Wax orc, upper body with red tendrils" width="1080" height="1350" loading="lazy"></div>
-          <figure class="art wide">
-            <video src="work/orc-breakdown.mp4" poster="work/orc-breakdown-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Turntable of the wax orc going from wireframe to sculpt to the final look"></video>
-            <figcaption><h3>Wax orc breakdown</h3><p>Wireframe, sculpt, final</p></figcaption>
-          </figure>
-          <div class="art"><img src="work/orc-fingers.webp" alt="Wax orc with his red fingers raised to his chin" width="1080" height="1350" loading="lazy"></div>
-          <div class="art"><img src="work/orc-face.webp" alt="Wax orc, close-up of the cracked porcelain face" width="1080" height="1350" loading="lazy"></div>
-          <div class="art"><img src="work/orc-portrait.webp" alt="Wax orc, portrait" width="1080" height="1350" loading="lazy"></div>
+      <div class="works">
+        <figure class="piece reveal">
+          <div class="art film-ratio"><video src="work/orc.mp4" poster="work/orc-poster.webp" width="1600" height="900" muted loop playsinline preload="none" aria-label="Animated render of an orc with a porcelain body and torn red wax flesh"></video></div>
+          <figcaption><div><h3>Wax orc</h3><p>Character, textures, rig and animation<br>ZBrush, Blender</p></div></figcaption>
+        </figure>
+        <div class="stills reveal">
+          <div class="art"><img src="work/orc-portrait.webp" alt="Wax orc, portrait" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/orc-fingers.webp" alt="Wax orc with his red fingers raised to his chin" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/orc-face.webp" alt="Wax orc, close-up of the cracked porcelain face" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/orc-body.webp" alt="Wax orc, upper body with red tendrils" width="1080" height="1350" loading="lazy" decoding="async"></div>
         </div>
-
+        <div class="pair">
+        <figure class="piece reveal">
+          <div class="art film-ratio"><video src="work/orc-breakdown.mp4" poster="work/orc-breakdown-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Turntable of the wax orc going from wireframe to sculpt to the final look"></video></div>
+          <figcaption><div><h3>Wax orc breakdown</h3><p>Wireframe, sculpt, final</p></div></figcaption>
+        </figure>
         <figure class="piece reveal">
           <div class="art film-ratio work-swap">
             <video src="work/christmas-props.mp4" poster="work/christmas-props-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Christmas props: parasols, gingerbread men, sleigh wheelchair, candy cane karambits and a gingerbread sword, popping in one by one"></video>
-            <img src="work/christmas-props-lineup.webp" alt="Christmas props: parasols, gingerbread men, sleigh wheelchair, candy cane karambits and a gingerbread sword" width="2000" height="1125" loading="lazy" hidden>
+            <img src="work/christmas-props-lineup.webp" alt="Christmas props: parasols, gingerbread men, sleigh wheelchair, candy cane karambits and a gingerbread sword" width="2000" height="1125" loading="lazy" decoding="async" hidden>
           </div>
-          <figcaption>
-            <div><h3>Christmas props</h3><p>Made for and owned by Asylum Life<br>Blender, Substance Painter</p></div>
-            <div class="switch" role="group" aria-label="Christmas props"><button type="button" aria-pressed="true">Video</button><button type="button" aria-pressed="false">Picture</button></div>
-          </figcaption>
+          <figcaption><div><h3>Christmas props</h3><p>Made for and owned by Asylum Life<br>Blender, Substance Painter</p></div><div class="switch" role="group" aria-label="Christmas props"><button type="button" aria-pressed="true">Video</button><button type="button" aria-pressed="false">Picture</button></div></figcaption>
         </figure>
-
-        <div class="pair">
-          <figure class="piece reveal">
-            <div class="art viewer" data-model="models/necklace/necklace.glb" data-textures="models/necklace">
-              <canvas aria-label="3D view of the Ram Dagger Pendant. Drag to spin, scroll to zoom."></canvas>
-              <span class="viewer-loading">Loading 3D</span>
-              <div class="viewer-modes switch" role="group" aria-label="View mode">
-                <button type="button" data-mode="tex" aria-pressed="true">Textured</button>
-                <button type="button" data-mode="wire" aria-pressed="false">Wireframe</button>
-              </div>
-              <span class="viewer-tris"></span>
-              <span class="viewer-hint">Drag to spin</span>
+        <figure class="piece reveal">
+          <div class="art viewer" data-model="models/necklace/necklace.glb" data-textures="models/necklace">
+            <canvas aria-label="3D view of the Ram Dagger Pendant. Drag to spin, scroll to zoom."></canvas>
+            <span class="viewer-loading">Loading 3D</span>
+            <div class="viewer-modes switch" role="group" aria-label="View mode">
+              <button type="button" data-mode="tex" aria-pressed="true">Textured</button>
+              <button type="button" data-mode="wire" aria-pressed="false">Wireframe</button>
             </div>
-            <figcaption><div><h3>Ram Dagger Pendant</h3><p>UGC accessory<br>Blender, Substance Painter</p></div></figcaption>
-          </figure>
-          <figure class="piece reveal">
-            <div class="art meme"><img src="art/2.webp?v=2" alt="Meme of the leafy tree creature: Me when gyat Ohio sigma, step bro stop!" width="531" height="499" loading="lazy"></div>
-            <figcaption><div><h3>Tree creature</h3><p>Creatures<br>Blender, ZBrush, Substance Painter</p></div></figcaption>
-          </figure>
+            <span class="viewer-tris"></span>
+            <span class="viewer-hint">Drag to spin</span>
+          </div>
+          <figcaption><div><h3>Ram Dagger Pendant</h3><p>UGC accessory<br>Blender, Substance Painter</p></div></figcaption>
+        </figure>
+        <figure class="piece reveal">
+          <div class="art meme"><img src="art/2.webp?v=2" alt="Meme of the leafy tree creature: Me when gyat Ohio sigma, step bro stop!" width="531" height="499" loading="lazy" decoding="async"></div>
+          <figcaption><div><h3>Tree creature</h3><p>Creatures<br>Blender, ZBrush, Substance Painter</p></div></figcaption>
+        </figure>
         </div>
         <p class="onward">
           <a class="link" href="https://www.artstation.com/vyrzou" target="_blank" rel="noopener">More on ArtStation <svg aria-hidden="true"><use href="#i-out"/></svg></a>
           <a class="link" href="https://x.com/Vyrzou" target="_blank" rel="noopener">More on X <svg aria-hidden="true"><use href="#i-out"/></svg></a>
         </p>
       </div>
-    </div>
+    </div></div>
   </section>
 
+  <div class="sigil-divider" aria-hidden="true"><i class="chrome" style="--img:url(/sigils/divider.webp)"></i></div>
+
   <section class="panel games" id="games">
-    <div class="wrap open-head">
-      <div class="frame open" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><span class="frame-title">Games</span></div>
+    <div class="wrap"><div class="sheet">
+      <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">Games</span></div>
       <h2 class="reveal">Games I <em>work on</em></h2>
-    </div>
-    <div class="wrap">
-      <article class="game plate reveal">
+      <div class="games-grid">
+      <article class="game plate stack reveal">
         <a class="game-media" href="https://www.roblox.com/games/132352755769957/Asylum-Life" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-          <img src="games/asylum-life.webp" alt="" width="768" height="432" loading="lazy">
+          <img src="games/asylum-life.webp" alt="" width="768" height="432" loading="lazy" decoding="async">
           <video src="games/asylum-life.mp4" muted loop playsinline preload="none"></video>
         </a>
         <div class="plate-info">
-          <div class="game-name"><img src="games/asylum-life-icon.webp" alt="" width="52" height="52" loading="lazy"><h3>Asylum Life</h3></div>
+          <div class="game-name"><img src="games/asylum-life-icon.webp" alt="" width="52" height="52" loading="lazy" decoding="async"><h3>Asylum Life</h3></div>
           <p>Roleplay as a patient causing chaos or an orderly keeping the peace.</p>
           <dl><div><dt>Visits</dt><dd>300M+</dd></div><div><dt>Role</dt><dd>3D Artist</dd></div></dl>
           <a class="link" href="https://www.roblox.com/games/132352755769957/Asylum-Life" target="_blank" rel="noopener" aria-label="Open Asylum Life on Roblox">Open on Roblox <svg aria-hidden="true"><use href="#i-out"/></svg></a>
         </div>
       </article>
-      <article class="game plate flip reveal">
+      <article class="game plate stack reveal">
         <a class="game-media" href="https://www.roblox.com/games/111335412953190/Sudoku-Together" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-          <img src="games/sudoku-together.webp" alt="" width="768" height="432" loading="lazy">
-          <img class="shot2" src="games/sudoku-together-2.webp" alt="" width="768" height="432" loading="lazy">
+          <img src="games/sudoku-together.webp" alt="" width="768" height="432" loading="lazy" decoding="async">
+          <img class="shot2" src="games/sudoku-together-2.webp" alt="" width="768" height="432" loading="lazy" decoding="async">
         </a>
         <div class="plate-info">
-          <div class="game-name"><img src="games/sudoku-together-icon.webp" alt="" width="52" height="52" loading="lazy"><h3>Sudoku Together</h3></div>
+          <div class="game-name"><img src="games/sudoku-together-icon.webp" alt="" width="52" height="52" loading="lazy" decoding="async"><h3>Sudoku Together</h3></div>
           <p>Solve sudoku puzzles with friends. Made for fun with my studio.</p>
           <dl><div><dt>Visits</dt><dd>78K+</dd></div><div><dt>Role</dt><dd>Creator</dd></div></dl>
           <a class="link" href="https://www.roblox.com/games/111335412953190/Sudoku-Together" target="_blank" rel="noopener" aria-label="Open Sudoku Together on Roblox">Open on Roblox <svg aria-hidden="true"><use href="#i-out"/></svg></a>
         </div>
       </article>
+      </div>
       <p class="onward"><a class="link" href="https://www.roblox.com/communities/481567712/Solve" target="_blank" rel="noopener">My studio: .Solve <svg aria-hidden="true"><use href="#i-out"/></svg></a></p>
-    </div>
+    </div></div>
   </section>
+
+  <div class="sigil-divider" aria-hidden="true"><i class="chrome" style="--img:url(/sigils/divider.webp)"></i></div>
 
   <!-- Requiem: a look at the music player. On purpose there is no link or download here. -->
   <section class="panel requiem" id="requiem">
-    <div class="wrap open-head">
-      <div class="frame open" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><span class="frame-title">Requiem</span></div>
+    <div class="wrap"><div class="sheet">
+      <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">Requiem</span></div>
       <div class="rq-head reveal">
-        <img src="requiem/eye.webp" alt="" width="160" height="160" loading="lazy">
+        <img src="requiem/eye.webp" alt="" width="160" height="160" loading="lazy" decoding="async">
         <div>
           <h2>Sound beyond <em>silence.</em></h2>
           <p>Requiem is a music player I made for Windows. This is just a peek.</p>
         </div>
       </div>
-    </div>
-    <div class="wrap">
       <div class="rq reveal" id="rq">
         <div class="rq-window" id="rq-window" role="tabpanel" aria-labelledby="rq-t0">
           <video data-k="home" src="requiem/home.mp4" poster="requiem/home.webp" muted playsinline preload="none" aria-hidden="true"></video>
@@ -234,50 +228,47 @@
         </div>
       </div>
       <p class="note">Demo profiles. Songs and covers belong to their artists.</p>
-    </div>
+    </div></div>
   </section>
 
   <div class="sigil-divider" aria-hidden="true"><i class="chrome" style="--img:url(/sigils/divider.webp)"></i></div>
 
   <section class="panel about" id="about">
-    <div class="wrap open-head">
-      <div class="frame open" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><span class="frame-title">About</span></div>
-    </div>
-    <div class="wrap about-grid quiet">
+    <div class="wrap"><div class="sheet">
+      <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">About</span></div>
+      <div class="about-grid">
       <figure class="portrait reveal">
-        <img src="oc/1.webp" alt="Vyr in shadow with one red horn and red eyes" width="1065" height="1100" loading="lazy">
+        <img src="oc/1.webp" alt="Vyr in shadow with one red horn and red eyes" width="1065" height="1100" loading="lazy" decoding="async">
       </figure>
       <div class="about-copy reveal">
         <h2>Hi, I&rsquo;m <em>Vyr.</em></h2>
         <p class="lead">I&rsquo;m a mediocre 3D artist who enjoys dabbling in all kinds of creative work, from character art to rigging and environment design.</p>
-        <div class="skills-head">
-          <h3 class="label">Skills &amp; experience</h3>
-          <span class="peek-pair" id="peek-pair" hidden>
-            <img class="peek-bf" src="izzi.png" alt="Izziworld" width="150" height="150">
-            <span class="peek-heart" aria-hidden="true">&hearts;</span>
-          </span>
-          <img class="peek" src="oc/4.webp" alt="" width="1400" height="1288" loading="lazy">
-        </div>
+        <h3 class="label">Skills &amp; experience</h3>
         <ul class="skills">
-          <li><span>General 3D Art</span><small>Production level</small><i class="meter" style="--n:3" aria-hidden="true"><b></b><b></b><b></b></i></li>
-          <li><span>Character Art</span><small>Intermediate</small><i class="meter" style="--n:2" aria-hidden="true"><b></b><b></b><b class="off"></b></i></li>
-          <li><span>Rigging &amp; Animation</span><small>Intermediate</small><i class="meter" style="--n:2" aria-hidden="true"><b></b><b></b><b class="off"></b></i></li>
-          <li><span>Environmental Art</span><small>Entry level</small><i class="meter" style="--n:1" aria-hidden="true"><b></b><b class="off"></b><b class="off"></b></i></li>
-          <li><span>Hard Surface</span><small>Entry level</small><i class="meter" style="--n:1" aria-hidden="true"><b></b><b class="off"></b><b class="off"></b></i></li>
+          <li><span>General 3D Art</span><small>Production level</small><i class="meter" aria-hidden="true"><b class="on"></b><b class="on"></b><b class="on"></b></i></li>
+          <li><span>Character Art</span><small>Intermediate</small><i class="meter" aria-hidden="true"><b class="on"></b><b class="on"></b><b></b></i></li>
+          <li><span>Rigging &amp; Animation</span><small>Intermediate</small><i class="meter" aria-hidden="true"><b class="on"></b><b class="on"></b><b></b></i></li>
+          <li><span>Environmental Art</span><small>Entry level</small><i class="meter" aria-hidden="true"><b class="on"></b><b></b><b></b></i></li>
+          <li><span>Hard Surface</span><small>Entry level</small><i class="meter" aria-hidden="true"><b class="on"></b><b></b><b></b></i></li>
         </ul>
-        <h3 class="label">My toolkit</h3>
         <ul class="tags" aria-label="Tools">
           <li class="tag">Blender</li><li class="tag">ZBrush</li><li class="tag">Substance Painter</li><li class="tag">3D-Coat</li><li class="tag">Roblox Studio</li><li class="tag">Plasticity</li><li class="tag">Clip Studio Paint</li>
         </ul>
       </div>
-    </div>
+      </div>
+      <img class="peek" src="oc/4.webp" alt="" width="1400" height="1288" loading="lazy" decoding="async">
+      <span class="peek-pair" id="peek-pair" hidden>
+        <img class="peek-bf" src="izzi.png" alt="Izziworld" width="150" height="150">
+        <span class="peek-heart" aria-hidden="true">&hearts;</span>
+      </span>
+    </div></div>
   </section>
 
+  <div class="sigil-divider" aria-hidden="true"><i class="chrome" style="--img:url(/sigils/divider.webp)"></i></div>
+
   <section class="panel process" id="process">
-    <div class="wrap open-head">
-      <div class="frame open" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><span class="frame-title">Process</span></div>
-    </div>
-    <div class="wrap process-grid quiet">
+    <div class="wrap"><div class="sheet">
+      <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">Process</span></div>
       <div class="process-head reveal">
         <h2>From sketch <em>to Roblox.</em></h2>
         <p class="lead">Every model goes through the same six steps, so it lands in game clean and ready to use.</p>
@@ -290,7 +281,7 @@
         <li class="reveal"><b>V</b><div><h3>Texturing</h3><p>Colour, wear and materials that give the model some history.</p></div><span class="tags"><span class="tag">Substance Painter</span><span class="tag">3D-Coat</span></span></li>
         <li class="reveal"><b>VI</b><div><h3>Rig &amp; in game</h3><p>Rigged, imported and checked in Roblox Studio under real lighting.</p></div><span class="tags"><span class="tag">Roblox Studio</span></span></li>
       </ol>
-    </div>
+    </div></div>
     <div class="band" aria-hidden="true">
       <div class="band-track">
         <ul><li>Characters</li><li>Rigging</li><li>Creatures</li><li>Props</li><li>Environments</li><li>UGC</li><li>Stylized</li><li>Game-ready</li><li>Hand-painted</li><li>PBR</li><li>Roblox</li><li>Low-poly</li></ul>
@@ -303,7 +294,7 @@
 
   <section class="panel contact" id="contact">
     <div class="wrap">
-      <div class="contact-box">
+      <div class="sheet contact-box">
         <div class="frame" aria-hidden="true"><i class="fc tl"></i><i class="fc tr"></i><i class="fc bl"></i><i class="fc br"></i><span class="frame-title">Contact</span></div>
         <h2 class="reveal">Hello my <em>alphas.</em></h2>
         <p class="lead reveal">Email or Discord is the best way to reach me.</p>
@@ -321,7 +312,7 @@
         </div>
       </div>
       <footer class="site-footer">
-        <img class="wave" src="oc/5.webp" alt="" width="474" height="494" loading="lazy">
+        <img class="wave" src="oc/5.webp" alt="" width="474" height="494" loading="lazy" decoding="async">
         <p>vyrzou.com<br><small>Character art commissioned from other artists.</small></p>
         <a class="link back-up" href="#top">Back to top <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
       </footer>
@@ -398,8 +389,8 @@
     </div>
   </div>
 
-  <script src="/shell.js?v=1"></script>
-  <script src="/ambience.js?v=1"></script>
+  <script src="/shell.js?v=2"></script>
+  <script src="/ambience.js?v=2"></script>
   <script>
     // Background song from YouTube, with a now-playing box in the corner.
     // It starts paused; visitors press play in the box.
@@ -528,12 +519,13 @@
         document.body.style.overflow = 'hidden';
         document.getElementById('lb-close').focus();
       }
+      pickFilm();                                // the page behind rests
     }
     function closeArt() {
       lb.classList.remove('open');
       lbVid.pause();
       document.body.style.overflow = '';
-      setTimeout(() => { lb.hidden = true; }, 250);
+      setTimeout(() => { lb.hidden = true; pickFilm(); }, 250);
       if (lastFocus) lastFocus.focus();
     }
 
@@ -554,14 +546,34 @@
       else if (e.key === 'ArrowRight') openArt(current + 1);
     });
 
-    // Work videos play only while on screen. Reduced motion: they stay still until opened.
+    // Work videos. One plays at a time: browsers drop the whole page to 30 frames a second as soon as two
+    // videos run together. With several on screen they take turns; hovering one gives it the turn.
+    // They load a little before you reach them. Reduced motion: they stay still until opened.
     const films = [...document.querySelectorAll('.works video')];
     const stillOnly = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const filmIo = new IntersectionObserver(es => es.forEach(e => {
-      e.target.seen = e.isIntersecting;
-      if (e.isIntersecting && !stillOnly) e.target.play().catch(() => {}); else e.target.pause();
-    }), { threshold: 0.25 });
-    films.forEach(v => filmIo.observe(v));
+    let film = null;
+    const filmsOn = () => films.filter(v => v.seen && !v.hidden);
+    function playFilm(v, fromStart) {
+      if (film && film !== v) film.pause();
+      film = v;
+      if (!v || stillOnly) return;
+      v.loop = filmsOn().length < 2;               // alone it loops, otherwise it hands over when it ends
+      if (fromStart || v.ended) v.currentTime = 0;
+      v.play().catch(() => {});
+    }
+    function pickFilm() {
+      const on = filmsOn();
+      if (!lb.hidden || !on.length) { if (film) film.pause(); film = null; return; }
+      if (on.includes(film)) { film.loop = on.length < 2; if (film.paused) playFilm(film); }
+      else playFilm(on[0]);
+    }
+    films.forEach(v => {
+      v.addEventListener('ended', () => { const on = filmsOn(); if (v === film && on.length) playFilm(on[(on.indexOf(v) + 1) % on.length], true); });
+      v.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && v !== film && v.seen && lb.hidden) playFilm(v); });
+    });
+    const filmIo = new IntersectionObserver(es => { es.forEach(e => { e.target.seen = e.isIntersecting; }); pickFilm(); }, { threshold: 0.35 });
+    const nearIo = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.preload = 'auto'; nearIo.unobserve(e.target); } }), { rootMargin: '900px 0px' });
+    films.forEach(v => { filmIo.observe(v); nearIo.observe(v); });
 
     // Video / Picture buttons on the Christmas cards
     document.querySelectorAll('.work-swap').forEach(box => {
@@ -570,7 +582,7 @@
       btns.forEach((b, i) => b.addEventListener('click', () => {
         parts.forEach((p, k) => { p.hidden = k !== i; });
         btns.forEach((o, k) => o.setAttribute('aria-pressed', k === i));
-        if (i === 0 && !stillOnly) { parts[0].currentTime = 0; parts[0].play().catch(() => {}); } else parts[0].pause();
+        if (i === 0) playFilm(parts[0], true); else { parts[0].pause(); pickFilm(); }
       }));
     });
 
@@ -891,6 +903,6 @@
     setInterval(update, 1000);
   </script>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-  <script type="module" src="viewer.js?v=6"></script>
+  <script type="module" src="viewer.js?v=7"></script>
 </body>
 </html>

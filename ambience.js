@@ -21,8 +21,8 @@
   ];
   var W, H, dpr = 1, parts = [], last = 0, lastY = scrollY;
   function resize() {
-    dpr = Math.min(devicePixelRatio || 1, 1.25);
     W = innerWidth; H = innerHeight;
+    dpr = Math.min(devicePixelRatio || 1, 1.25, Math.max(0.6, Math.sqrt(2.4e6 / (W * H))));   // at most ~2.4 million pixels, also on 4K
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var want = Math.round(Math.max(40, Math.min(90, W * H / 14000)));
