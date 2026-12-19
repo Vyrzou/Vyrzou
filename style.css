@@ -2158,3 +2158,4 @@ button, input, select, textarea { font-family: inherit; }
 .work-media.viewer::before { content: ""; position: absolute; inset: 0; background: url("work/signature-pattern.webp") center / cover; pointer-events: none; }   /* signature behind the 3D model */
 .viewer canvas { position: relative; }
 :root[data-theme="light"] .work-media.viewer::before { filter: invert(1); }
+.work-card figcaption .owner { display: block; margin-top: 2px; }
