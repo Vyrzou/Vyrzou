@@ -2141,3 +2141,20 @@ button, input, select, textarea { font-family: inherit; }
 /* Add-ons: its own page, so it sits apart from the sections. Phones use the button under the name instead. */
 .topbar nav .nav-out { padding-left: clamp(14px, 3vw, 30px); border-left: 1px solid var(--edge); }
 @media (max-width: 720px) { .topbar nav .nav-out { display: none; } }
+
+/* Work: orc feature, stills strip, video cards with a Video / Picture switch */
+.work-grid.feature .work-wide { grid-column: 1 / -1; }
+.work-grid.feature .work-wide > .work-media, .work-media.work-swap, .work-media.wide { aspect-ratio: 16 / 9; }
+.work-media video { display: block; width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+.work-media [hidden], .lightbox [hidden] { display: none; }
+.work-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.work-strip .work-media { aspect-ratio: 4 / 5; }
+.swap { position: absolute; right: 0; bottom: 2px; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--edge); border-radius: 6px; }
+.swap button { padding: 8px 12px; border: 0; border-radius: 4px; background: none; color: var(--muted); font: 600 0.68rem/1 var(--display); letter-spacing: 0.1em; cursor: pointer; }
+.swap button:hover { color: var(--text); }
+.swap button[aria-pressed="true"] { background: var(--red); color: #fff; }
+.lightbox video { max-width: min(92vw, 1600px); max-height: 86vh; border-radius: var(--radius); background: #000; }
+@media (max-width: 560px) { .work-strip { grid-template-columns: 1fr 1fr; } .swap button { padding: 12px 10px; } .work-card:has(.swap) figcaption { padding-right: 160px; } }
+.work-media.viewer::before { content: ""; position: absolute; inset: 0; background: url("work/signature-pattern.webp") center / cover; pointer-events: none; }   /* signature behind the 3D model */
+.viewer canvas { position: relative; }
+:root[data-theme="light"] .work-media.viewer::before { filter: invert(1); }

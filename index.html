@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Italianno&display=swap" rel="stylesheet">
   <script>try { if (localStorage.getItem('vyrzou-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
-  <link rel="stylesheet" href="style.css?v=64">
+  <link rel="stylesheet" href="style.css?v=65">
 </head>
 <body>
   <!-- Plain near-black page with one faint red light at the top. -->
@@ -467,8 +467,32 @@
       <p class="label reveal"><span>04</span> Work</p>
       <h2 class="reveal">Selected <em>work</em></h2>
       <div class="work-grid feature">
+        <figure class="work-card reveal work-wide">
+          <div class="work-media"><video src="work/orc.mp4" poster="work/orc-poster.webp" width="1600" height="900" muted loop playsinline preload="none" aria-label="Animated render of an orc with a porcelain body and torn red wax flesh"></video></div>
+          <figcaption><strong>Wax orc</strong><small>Character, textures, rig and animation &middot; ZBrush, Blender</small></figcaption>
+        </figure>
+        <figure class="work-card reveal work-wide">
+          <div class="work-strip">
+            <div class="work-media"><img src="work/orc-portrait.webp" alt="Wax orc, portrait" width="1080" height="1350" loading="lazy"></div>
+            <div class="work-media"><img src="work/orc-fingers.webp" alt="Wax orc with his red fingers raised to his chin" width="1080" height="1350" loading="lazy"></div>
+            <div class="work-media"><img src="work/orc-face.webp" alt="Wax orc, close-up of the cracked porcelain face" width="1080" height="1350" loading="lazy"></div>
+            <div class="work-media"><img src="work/orc-body.webp" alt="Wax orc, upper body with red tendrils" width="1080" height="1350" loading="lazy"></div>
+          </div>
+        </figure>
+        <figure class="work-card reveal">
+          <div class="work-media wide"><video src="work/orc-breakdown.mp4" poster="work/orc-breakdown-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Turntable of the wax orc going from wireframe to sculpt to the final look"></video></div>
+          <figcaption><strong>Wax orc breakdown</strong><small>Wireframe, sculpt, final</small></figcaption>
+        </figure>
+        <figure class="work-card reveal">
+          <div class="work-media work-swap">
+            <video src="work/christmas-props.mp4" poster="work/christmas-props-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Christmas props: parasols, gingerbread men, sleigh wheelchair, candy cane karambits and a gingerbread sword, popping in one by one"></video>
+            <img src="work/christmas-props-lineup.webp" alt="Christmas props: parasols, gingerbread men, sleigh wheelchair, candy cane karambits and a gingerbread sword" width="2000" height="1125" loading="lazy" hidden>
+          </div>
+          <figcaption><strong>Christmas props</strong><small>Props &middot; Blender, Substance Painter</small></figcaption>
+          <div class="swap" role="group" aria-label="Christmas props"><button type="button" aria-pressed="true">Video</button><button type="button" aria-pressed="false">Picture</button></div>
+        </figure>
         <figure class="work-card reveal" data-cat="creatures">
-          <div class="work-media natural"><img src="art/2.webp" alt="Meme of the leafy tree creature: Me when gyat Ohio sigma, step bro stop!" width="531" height="499" loading="lazy"></div>
+          <div class="work-media natural"><img src="art/2.webp?v=2" alt="Meme of the leafy tree creature: Me when gyat Ohio sigma, step bro stop!" width="531" height="499" loading="lazy"></div>
           <figcaption><strong>Tree creature</strong><small>Creatures &middot; Blender, ZBrush, Substance Painter</small></figcaption>
         </figure>
         <figure class="work-card reveal">
@@ -483,14 +507,6 @@
             <span class="viewer-hint">Drag to spin</span>
           </div>
           <figcaption><strong>Ram Dagger Pendant</strong><small>UGC accessory &middot; Blender, Substance Painter</small></figcaption>
-        </figure>
-        <figure class="work-card reveal wide-ph">
-          <div class="work-media ph"><span>Image coming soon</span></div>
-          <figcaption><strong>Coming soon</strong><small>New piece</small></figcaption>
-        </figure>
-        <figure class="work-card reveal wide-ph">
-          <div class="work-media ph"><span>Image coming soon</span></div>
-          <figcaption><strong>Coming soon</strong><small>New piece</small></figcaption>
         </figure>
       </div>
       <a class="more reveal" href="https://www.artstation.com/vyrzou" target="_blank" rel="noopener">More on ArtStation <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -582,6 +598,7 @@
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged art" hidden>
     <img id="lb-img" alt="">
+    <video id="lb-vid" controls loop playsinline muted hidden></video>
     <button class="lb-btn lb-close" id="lb-close" aria-label="Close">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
@@ -750,13 +767,25 @@
     // Click a picture to see it big. Esc or clicking outside closes; arrow keys switch.
     const lb = document.getElementById('lightbox');
     const lbImg = document.getElementById('lb-img');
-    const arts = [...document.querySelectorAll('.work-grid img')];   // only the work art opens big
+    const lbVid = document.getElementById('lb-vid');
+    const arts = [...document.querySelectorAll('.work-grid img, .work-grid video')];   // only the work art opens big
     let current = 0, lastFocus = null;
 
     function openArt(i) {
       current = (i + arts.length) % arts.length;
-      lbImg.src = arts[current].src;
-      lbImg.alt = arts[current].alt;
+      const art = arts[current], film = art.tagName === 'VIDEO';
+      lbImg.hidden = film;
+      lbVid.hidden = !film;
+      if (film) {
+        lbVid.poster = art.poster;
+        lbVid.src = art.src;
+        lbVid.setAttribute('aria-label', art.getAttribute('aria-label'));
+        lbVid.play().catch(() => {});
+      } else {
+        lbVid.pause();
+        lbImg.src = art.src;
+        lbImg.alt = art.alt;
+      }
       if (lb.hidden) {
         lastFocus = document.activeElement;
         lb.hidden = false;
@@ -767,6 +796,7 @@
     }
     function closeArt() {
       lb.classList.remove('open');
+      lbVid.pause();
       document.body.style.overflow = '';
       setTimeout(() => { lb.hidden = true; }, 250);
       if (lastFocus) lastFocus.focus();
@@ -787,6 +817,26 @@
       if (e.key === 'Escape') closeArt();
       else if (e.key === 'ArrowLeft') openArt(current - 1);
       else if (e.key === 'ArrowRight') openArt(current + 1);
+    });
+
+    // Work videos play only while on screen. Reduced motion: they stay still until opened.
+    const films = [...document.querySelectorAll('.work-grid video')];
+    const stillOnly = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const filmIo = new IntersectionObserver(es => es.forEach(e => {
+      e.target.seen = e.isIntersecting;
+      if (e.isIntersecting && !stillOnly) e.target.play().catch(() => {}); else e.target.pause();
+    }), { threshold: 0.25 });
+    films.forEach(v => filmIo.observe(v));
+
+    // Video / Picture buttons on the Christmas cards
+    document.querySelectorAll('.work-swap').forEach(box => {
+      const parts = [box.querySelector('video'), box.querySelector('img')];
+      const btns = [...box.parentElement.querySelectorAll('.swap button')];
+      btns.forEach((b, i) => b.addEventListener('click', () => {
+        parts.forEach((p, k) => { p.hidden = k !== i; });
+        btns.forEach((o, k) => o.setAttribute('aria-pressed', k === i));
+        if (i === 0 && !stillOnly) { parts[0].currentTime = 0; parts[0].play().catch(() => {}); } else parts[0].pause();
+      }));
     });
 
     // One scroll (wheel, keys or the arrows) glides from one section to the next.
