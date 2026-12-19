@@ -113,7 +113,37 @@
     .toast.on { opacity: 1; transform: translate(-50%, 0); }
     footer { margin-top: 46px; color: var(--muted); font-size: 0.98rem; text-align: center; }
 
+    .who-tab {
+      position: fixed; right: 0; top: 50%; z-index: 20; transform: translateY(-50%); writing-mode: vertical-rl;
+      padding: 18px 9px; color: var(--text); font: 600 0.72rem var(--display); letter-spacing: 0.24em; text-transform: uppercase;
+      background: linear-gradient(180deg, #1a1a1c, #0d0d0d); border: 1px solid var(--line); border-right: 0; border-left: 2px solid var(--red);
+      border-radius: 10px 0 0 10px; cursor: pointer; box-shadow: -6px 0 24px rgba(0, 0, 0, 0.5); transition: padding 0.2s, background 0.2s;
+    }
+    .who-tab:hover, .who-tab:focus-visible { padding-right: 15px; background: linear-gradient(180deg, #2a1416, #120a0b); outline: none; }
+    .who-tab i { display: inline-block; margin-bottom: 8px; min-width: 1.5em; padding: 5px 2px; font-style: normal; text-align: center; letter-spacing: 0; color: #fff; background: var(--red); border-radius: 99px; }
+    .who-shade { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.55); opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+    .who {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 31; width: min(360px, 92vw); padding: 26px 24px; overflow-y: auto;
+      background: radial-gradient(500px 260px at 100% 0, rgba(196, 48, 58, 0.18), transparent 70%), var(--panel);
+      border-left: 1px solid var(--line); box-shadow: -18px 0 50px rgba(0, 0, 0, 0.6);
+      transform: translateX(105%); visibility: hidden; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.3s;
+    }
+    body.who-open .who { transform: none; visibility: visible; }
+    body.who-open .who-shade { opacity: 1; pointer-events: auto; }
+    .who h2 { margin: 0 0 4px; font: 500 1.25rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; }
+    .who > p { margin: 0 0 20px; color: var(--muted); }
+    .who h3 { margin: 22px 0 8px; padding-bottom: 6px; color: var(--muted); font: 500 0.72rem var(--display); letter-spacing: 0.2em; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+    .who ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .who li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #0a0a0a; }
+    .who li b { display: grid; place-items: center; flex: none; width: 38px; height: 38px; font: 600 1rem var(--display); color: #fff; background: #1c1c1f; border: 1px solid var(--line); border-radius: 50%; }
+    .who li.lead-one b { background: var(--red); border-color: transparent; }
+    .who li span { display: block; font-weight: 600; font-size: 1.16rem; line-height: 1.15; }
+    .who li small { display: block; color: var(--muted); font: 500 0.66rem var(--display); letter-spacing: 0.16em; text-transform: uppercase; }
+    .who li.lead-one small { color: var(--red); }
+    .who-x { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; color: var(--muted); font-size: 1.3rem; line-height: 1; background: none; border: 1px solid var(--line); border-radius: 50%; cursor: pointer; }
+    .who-x:hover, .who-x:focus-visible { color: var(--text); border-color: var(--red); outline: none; }
     @media (max-width: 760px) {
+      .who-tab { top: auto; bottom: 18px; transform: none; padding: 14px 8px; }
       .how { grid-template-columns: 1fr; }
       .card { grid-template-columns: 1fr; }
     }
@@ -143,6 +173,14 @@
 
     <footer>Dragging needs Blender 5.2 or newer with online access allowed (Preferences &gt; System &gt; Network).</footer>
   </div>
+  <button class="who-tab" id="whoTab" type="button" aria-expanded="false" aria-controls="who" hidden><i id="whoCount"></i>Contributors</button>
+  <div class="who-shade" id="whoShade"></div>
+  <aside class="who" id="who" aria-label="Contributors">
+    <button class="who-x" id="whoX" type="button" aria-label="Close">&times;</button>
+    <h2>Contributors</h2>
+    <p>The people behind these add-ons.</p>
+    <div id="whoList"></div>
+  </aside>
   <dialog id="big" aria-label="Bigger preview"></dialog>
   <div class="toast" id="toast" role="status"></div>
 
@@ -224,7 +262,6 @@
           extra.features.forEach(function (f) { ul.appendChild(el('li', '', f)); });
           info.appendChild(ul);
         }
-        if (extra.credit) { var cr = el('p', 'credit', extra.credit); cr.style.cssText = 'font-size:.82em;opacity:.6;font-style:italic;margin-top:.6em'; info.appendChild(cr); }
         // Blender reads the dropped link: the zip, plus where the list of add-ons lives so it can update later
         var zip = new URL(x.archive_url, location.href);
         var drop = new URL(zip.href);
@@ -260,6 +297,17 @@
         return c;
       }
 
+      var whoTab = document.getElementById('whoTab'), whoList = document.getElementById('whoList'), whoCount = document.getElementById('whoCount'), whoX = document.getElementById('whoX');
+      function who(open) {
+        document.body.classList.toggle('who-open', open);
+        whoTab.setAttribute('aria-expanded', open);
+        (open ? whoX : whoTab).focus();
+      }
+      whoTab.addEventListener('click', function () { who(!document.body.classList.contains('who-open')); });
+      whoX.addEventListener('click', function () { who(false); });
+      document.getElementById('whoShade').addEventListener('click', function () { who(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('who-open')) who(false); });
+
       Promise.all([
         fetch('index.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }),
         fetch('library.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
@@ -268,6 +316,22 @@
         grid.textContent = '';
         if (!list.length) { grid.appendChild(el('p', 'empty', 'No add-ons here yet.')); return; }
         list.forEach(function (x) { grid.appendChild(card(x, got[1][x.id] || {})); });
+        var names = {};
+        list.forEach(function (x) {
+          var people = (got[1][x.id] || {}).contributors || [];
+          if (!people.length) return;
+          var ul = el('ul');
+          people.forEach(function (p) {
+            var li = el('li', /creat/i.test(p.role) ? 'lead-one' : '');
+            var t = el('div');
+            t.append(el('span', '', p.name), el('small', '', p.role));
+            li.append(el('b', '', p.name.charAt(0).toUpperCase()), t);
+            ul.appendChild(li);
+            names[p.name] = 1;
+          });
+          whoList.append(el('h3', '', x.name), ul);
+        });
+        if (Object.keys(names).length) { whoCount.textContent = Object.keys(names).length; whoTab.hidden = false; }
         var none = el('p', 'empty', 'Nothing matches that search.');
         none.hidden = true;
         grid.appendChild(none);

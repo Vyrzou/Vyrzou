@@ -44,7 +44,16 @@
       "Watermark with your own font or logo",
       "Your own scene is never changed"
     ],
-    "credit": "Made by Vyrzou. Feedback from Zintenka."
+    "contributors": [
+      {
+        "name": "Vyrzou",
+        "role": "Creator"
+      },
+      {
+        "name": "Zintenka",
+        "role": "Feedback"
+      }
+    ]
   },
   "quick_vertex_color": {
     "gallery": [
@@ -79,6 +88,12 @@
       "Paint by hand on top of everything",
       "Every layer stays editable",
       "Puts the colours into your materials and cleans up for export"
+    ],
+    "contributors": [
+      {
+        "name": "Vyrzou",
+        "role": "Creator"
+      }
     ]
   }
 }
