@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Italianno&display=swap" rel="stylesheet">
   <script>try { if (localStorage.getItem('vyrzou-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
   <link rel="stylesheet" href="/base.css?v=2">
-  <link rel="stylesheet" href="style.css?v=73">
+  <link rel="stylesheet" href="style.css?v=74">
 </head>
 <body>
   <a class="skip-link" href="#work">Skip to the work</a>
@@ -107,55 +107,16 @@
       <h2 class="reveal">Selected <em>work</em></h2>
       <div class="works">
         <figure class="piece reveal">
-          <div class="art film-ratio"><video src="work/orc.mp4" poster="work/orc-poster.webp" width="1600" height="900" muted loop playsinline preload="none" aria-label="Animated render of an orc with a porcelain body and torn red wax flesh"></video></div>
-          <figcaption><div><h3>Wax orc</h3><p>Character, textures, rig and animation<br>ZBrush, Blender</p></div></figcaption>
+          <div class="art film-ratio work-swap"><video src="work/orc.mp4" poster="work/orc-poster.webp" width="1600" height="900" muted loop playsinline preload="none" aria-label="Animated render of an orc with a porcelain body and torn red wax flesh"></video>
+            <video hidden src="work/orc-breakdown.mp4" poster="work/orc-breakdown-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Turntable of the wax orc going from wireframe to sculpt to the final look"></video>
+          </div>
+          <figcaption><div><h3>Wax orc</h3><p>Character, textures, rig and animation<br>ZBrush, Blender</p></div><div class="switch" role="group" aria-label="Wax orc"><button type="button" aria-pressed="true">Animation</button><button type="button" aria-pressed="false">Breakdown</button></div></figcaption>
         </figure>
         <div class="stills reveal">
           <div class="art"><img src="work/orc-portrait.webp" alt="Wax orc, portrait" width="1080" height="1350" loading="lazy" decoding="async"></div>
           <div class="art"><img src="work/orc-fingers.webp" alt="Wax orc with his red fingers raised to his chin" width="1080" height="1350" loading="lazy" decoding="async"></div>
           <div class="art"><img src="work/orc-face.webp" alt="Wax orc, close-up of the cracked porcelain face" width="1080" height="1350" loading="lazy" decoding="async"></div>
           <div class="art"><img src="work/orc-body.webp" alt="Wax orc, upper body with red tendrils" width="1080" height="1350" loading="lazy" decoding="async"></div>
-        </div>
-        <div class="pair">
-        <figure class="piece reveal">
-          <div class="art film-ratio"><video src="work/orc-breakdown.mp4" poster="work/orc-breakdown-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Turntable of the wax orc going from wireframe to sculpt to the final look"></video></div>
-          <figcaption><div><h3>Wax orc breakdown</h3><p>Wireframe, sculpt, final</p></div></figcaption>
-        </figure>
-        <figure class="piece reveal">
-          <div class="art film-ratio work-swap">
-            <video src="work/christmas-bosses.mp4" poster="work/christmas-bosses-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Christmas bosses: a purple Santa, a red Santa and an elf, all with glowing eyes and black tendrils, popping in one by one"></video>
-            <img src="work/christmas-bosses-group.webp" alt="Christmas bosses: a purple Santa, a red Santa and an elf, all with glowing eyes and black tendrils" width="2000" height="1125" loading="lazy" decoding="async" hidden>
-          </div>
-          <figcaption><div><h3>Christmas bosses</h3><p>Two evil Santas and their elf<br>Blender, Substance Painter</p></div><div class="switch" role="group" aria-label="Christmas bosses"><button type="button" aria-pressed="true">Video</button><button type="button" aria-pressed="false">Picture</button></div></figcaption>
-        </figure>
-        </div>
-        <div class="stills reveal">
-          <div class="art"><img src="work/boss-red.webp" alt="Red Santa boss, close-up of the horns, beard and glowing eyes" width="1080" height="1350" loading="lazy" decoding="async"></div>
-          <div class="art"><img src="work/boss-claw.webp" alt="Red Santa boss, arm made of twisted black tendrils" width="1080" height="1350" loading="lazy" decoding="async"></div>
-          <div class="art"><img src="work/boss-purple.webp" alt="Purple Santa boss, close-up" width="1080" height="1350" loading="lazy" decoding="async"></div>
-          <div class="art"><img src="work/boss-elf.webp" alt="Grinning elf mini boss with a glowing heart" width="1080" height="1350" loading="lazy" decoding="async"></div>
-        </div>
-        <div class="pair">
-        <figure class="piece reveal">
-          <div class="art film-ratio work-swap">
-            <video src="work/christmas-weapons.mp4" poster="work/christmas-weapons-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Christmas weapon skins: gingerbread and tree riot shields, gingerbread and ice shards, snowman bomb, present taser and present bomb, popping in one by one"></video>
-            <img src="work/christmas-weapons-lineup.webp" alt="Christmas weapon skins: gingerbread and tree riot shields, gingerbread and ice shards, snowman bomb, present taser and present bomb" width="2000" height="1125" loading="lazy" decoding="async" hidden>
-          </div>
-          <figcaption><div><h3>Christmas weapons</h3><p>Weapon skins for Asylum Life<br>Blender, Substance Painter</p></div><div class="switch" role="group" aria-label="Christmas weapons"><button type="button" aria-pressed="true">Video</button><button type="button" aria-pressed="false">Picture</button></div></figcaption>
-        </figure>
-        <figure class="piece reveal">
-          <div class="art film-ratio work-swap">
-            <video src="work/christmas-props.mp4" poster="work/christmas-props-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Christmas props: parasols, gingerbread men, sleigh wheelchair, candy cane karambits and a gingerbread sword, popping in one by one"></video>
-            <img src="work/christmas-props-lineup.webp" alt="Christmas props: parasols, gingerbread men, sleigh wheelchair, candy cane karambits and a gingerbread sword" width="2000" height="1125" loading="lazy" decoding="async" hidden>
-          </div>
-          <figcaption><div><h3>Christmas props</h3><p>Made for and owned by Asylum Life<br>Blender, Substance Painter</p></div><div class="switch" role="group" aria-label="Christmas props"><button type="button" aria-pressed="true">Video</button><button type="button" aria-pressed="false">Picture</button></div></figcaption>
-        </figure>
-        </div>
-        <div class="stills reveal">
-          <div class="art"><img src="work/weapon-gingerbread.webp" alt="Gingerbread riot shield, close-up of the green bow and gumdrops" width="1080" height="1350" loading="lazy" decoding="async"></div>
-          <div class="art"><img src="work/weapon-tree.webp" alt="Christmas tree riot shield, close-up of the snow and ornaments" width="1080" height="1350" loading="lazy" decoding="async"></div>
-          <div class="art"><img src="work/weapon-taser.webp" alt="Present taser, close-up of the green bow" width="1080" height="1350" loading="lazy" decoding="async"></div>
-          <div class="art"><img src="work/weapon-snowman.webp" alt="Snowman bomb, close-up of the face" width="1080" height="1350" loading="lazy" decoding="async"></div>
         </div>
         <div class="pair">
         <figure class="piece reveal">
@@ -175,6 +136,46 @@
           <div class="art meme"><img src="art/2.webp?v=2" alt="Meme of the leafy tree creature: Me when gyat Ohio sigma, step bro stop!" width="531" height="499" loading="lazy" decoding="async"></div>
           <figcaption><div><h3>Tree creature</h3><p>Creatures<br>Blender, ZBrush, Substance Painter</p></div></figcaption>
         </figure>
+        </div>
+        <div class="made-for reveal"><img src="games/asylum-life-icon.webp" alt="" width="52" height="52" loading="lazy" decoding="async"><h3>Made for Asylum Life</h3></div>
+        <figure class="piece reveal">
+          <div class="art film-ratio work-swap">
+            <video src="work/al-bosses.mp4" poster="work/al-bosses-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Christmas bosses: a purple Santa, a red Santa and an elf, all with glowing eyes and black tendrils, popping in one by one"></video>
+            <img src="work/al-bosses.webp" alt="Christmas bosses: a purple Santa, a red Santa and an elf, all with glowing eyes and black tendrils" width="2000" height="1125" loading="lazy" decoding="async" hidden>
+          </div>
+          <figcaption><div><h3>Christmas bosses</h3><p>Made for and owned by Asylum Life<br>Blender, Substance Painter</p></div><div class="switch" role="group" aria-label="Christmas bosses"><button type="button" aria-pressed="true">Video</button><button type="button" aria-pressed="false">Picture</button></div></figcaption>
+        </figure>
+        <div class="stills reveal">
+          <div class="art"><img src="work/al-red.webp" alt="Red Santa boss with horns, black back tendrils and a twisted tendril arm" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/al-purple.webp" alt="Purple Santa boss raising his tendril arm" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/al-elf.webp" alt="Grinning purple elf mini boss with a glowing heart" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/al-back.webp" alt="Red Santa boss from behind, tendrils coming out of his coat" width="1080" height="1350" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="pair">
+        <figure class="piece reveal">
+          <div class="art film-ratio work-swap">
+            <video src="work/christmas-weapons.mp4" poster="work/christmas-weapons-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Christmas weapon skins: gingerbread and tree riot shields, gingerbread and ice shards, snowman bomb, present taser and present bomb, popping in one by one"></video>
+            <img src="work/christmas-weapons-lineup.webp" alt="Christmas weapon skins: gingerbread and tree riot shields, gingerbread and ice shards, snowman bomb, present taser and present bomb" width="2000" height="1125" loading="lazy" decoding="async" hidden>
+          </div>
+          <figcaption><div><h3>Christmas weapons</h3><p>Made for and owned by Asylum Life<br>Blender, Substance Painter</p></div><div class="switch" role="group" aria-label="Christmas weapons"><button type="button" aria-pressed="true">Video</button><button type="button" aria-pressed="false">Picture</button></div></figcaption>
+        </figure>
+        <figure class="piece reveal">
+          <div class="art film-ratio work-swap">
+            <video src="work/christmas-props.mp4" poster="work/christmas-props-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Christmas props: parasols, gingerbread men, sleigh wheelchair, candy cane karambits and a gingerbread sword, popping in one by one"></video>
+            <img src="work/christmas-props-lineup.webp" alt="Christmas props: parasols, gingerbread men, sleigh wheelchair, candy cane karambits and a gingerbread sword" width="2000" height="1125" loading="lazy" decoding="async" hidden>
+          </div>
+          <figcaption><div><h3>Christmas props</h3><p>Made for and owned by Asylum Life<br>Blender, Substance Painter</p></div><div class="switch" role="group" aria-label="Christmas props"><button type="button" aria-pressed="true">Video</button><button type="button" aria-pressed="false">Picture</button></div></figcaption>
+        </figure>
+        </div>
+        <div class="stills reveal">
+          <div class="art"><img src="work/al-gingershield.webp" alt="Gingerbread riot shield with icing, gumdrops and a green bow" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/al-treeshield.webp" alt="Christmas tree riot shield with snow and ornaments" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/al-taser.webp" alt="Taser wrapped as a red present with green ribbon" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/al-stickybomb.webp" alt="Sticky bomb wrapped as a green present with red ribbon" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/al-snowman.webp" alt="Snowman bomb with a carrot nose and red scarf" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/al-gingershard.webp" alt="Gingerbread shard with icing and sprinkles" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/al-iceshard.webp" alt="Ice shard with frozen wraps" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/al-shards.webp" alt="Ice shard and gingerbread shard crossed" width="1080" height="1350" loading="lazy" decoding="async"></div>
         </div>
         <p class="onward">
           <a class="link" href="https://www.artstation.com/vyrzou" target="_blank" rel="noopener">More on ArtStation <svg aria-hidden="true"><use href="#i-out"/></svg></a>
@@ -536,7 +537,7 @@
     const lb = document.getElementById('lightbox');
     const lbImg = document.getElementById('lb-img');
     const lbVid = document.getElementById('lb-vid');
-    const arts = [...document.querySelectorAll('.works img, .works video')];   // only the work art opens big
+    const arts = [...document.querySelectorAll('.works .art img, .works .art video')];   // only the work art opens big
     let current = 0, lastFocus = null;
 
     function openArt(i) {
@@ -617,14 +618,15 @@
     const nearIo = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.preload = 'auto'; nearIo.unobserve(e.target); } }), { rootMargin: '900px 0px' });
     films.forEach(v => { filmIo.observe(v); nearIo.observe(v); });
 
-    // Video / Picture buttons on the Christmas cards
+    // Buttons that switch a card between its videos and pictures
     document.querySelectorAll('.work-swap').forEach(box => {
-      const parts = [box.querySelector('video'), box.querySelector('img')];
+      const parts = [...box.querySelectorAll('video, img')];
       const btns = [...box.parentElement.querySelectorAll('.switch button')];
       btns.forEach((b, i) => b.addEventListener('click', () => {
         parts.forEach((p, k) => { p.hidden = k !== i; });
         btns.forEach((o, k) => o.setAttribute('aria-pressed', k === i));
-        if (i === 0) playFilm(parts[0], true); else { parts[0].pause(); pickFilm(); }
+        parts.forEach(p => { if (p.hidden && p.pause) p.pause(); });
+        if (parts[i].play) { parts[i].seen = true; playFilm(parts[i], true); } else pickFilm();
       }));
     });
 
