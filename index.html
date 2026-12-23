@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Italianno&display=swap" rel="stylesheet">
   <script>try { if (localStorage.getItem('vyrzou-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
   <link rel="stylesheet" href="/base.css?v=2">
-  <link rel="stylesheet" href="style.css?v=72">
+  <link rel="stylesheet" href="style.css?v=73">
 </head>
 <body>
   <a class="skip-link" href="#work">Skip to the work</a>
@@ -123,11 +123,41 @@
         </figure>
         <figure class="piece reveal">
           <div class="art film-ratio work-swap">
+            <video src="work/christmas-bosses.mp4" poster="work/christmas-bosses-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Christmas bosses: a purple Santa, a red Santa and an elf, all with glowing eyes and black tendrils, popping in one by one"></video>
+            <img src="work/christmas-bosses-group.webp" alt="Christmas bosses: a purple Santa, a red Santa and an elf, all with glowing eyes and black tendrils" width="2000" height="1125" loading="lazy" decoding="async" hidden>
+          </div>
+          <figcaption><div><h3>Christmas bosses</h3><p>Two evil Santas and their elf<br>Blender, Substance Painter</p></div><div class="switch" role="group" aria-label="Christmas bosses"><button type="button" aria-pressed="true">Video</button><button type="button" aria-pressed="false">Picture</button></div></figcaption>
+        </figure>
+        </div>
+        <div class="stills reveal">
+          <div class="art"><img src="work/boss-red.webp" alt="Red Santa boss, close-up of the horns, beard and glowing eyes" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/boss-claw.webp" alt="Red Santa boss, arm made of twisted black tendrils" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/boss-purple.webp" alt="Purple Santa boss, close-up" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/boss-elf.webp" alt="Grinning elf mini boss with a glowing heart" width="1080" height="1350" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="pair">
+        <figure class="piece reveal">
+          <div class="art film-ratio work-swap">
+            <video src="work/christmas-weapons.mp4" poster="work/christmas-weapons-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Christmas weapon skins: gingerbread and tree riot shields, gingerbread and ice shards, snowman bomb, present taser and present bomb, popping in one by one"></video>
+            <img src="work/christmas-weapons-lineup.webp" alt="Christmas weapon skins: gingerbread and tree riot shields, gingerbread and ice shards, snowman bomb, present taser and present bomb" width="2000" height="1125" loading="lazy" decoding="async" hidden>
+          </div>
+          <figcaption><div><h3>Christmas weapons</h3><p>Weapon skins for Asylum Life<br>Blender, Substance Painter</p></div><div class="switch" role="group" aria-label="Christmas weapons"><button type="button" aria-pressed="true">Video</button><button type="button" aria-pressed="false">Picture</button></div></figcaption>
+        </figure>
+        <figure class="piece reveal">
+          <div class="art film-ratio work-swap">
             <video src="work/christmas-props.mp4" poster="work/christmas-props-poster.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Christmas props: parasols, gingerbread men, sleigh wheelchair, candy cane karambits and a gingerbread sword, popping in one by one"></video>
             <img src="work/christmas-props-lineup.webp" alt="Christmas props: parasols, gingerbread men, sleigh wheelchair, candy cane karambits and a gingerbread sword" width="2000" height="1125" loading="lazy" decoding="async" hidden>
           </div>
           <figcaption><div><h3>Christmas props</h3><p>Made for and owned by Asylum Life<br>Blender, Substance Painter</p></div><div class="switch" role="group" aria-label="Christmas props"><button type="button" aria-pressed="true">Video</button><button type="button" aria-pressed="false">Picture</button></div></figcaption>
         </figure>
+        </div>
+        <div class="stills reveal">
+          <div class="art"><img src="work/weapon-gingerbread.webp" alt="Gingerbread riot shield, close-up of the green bow and gumdrops" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/weapon-tree.webp" alt="Christmas tree riot shield, close-up of the snow and ornaments" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/weapon-taser.webp" alt="Present taser, close-up of the green bow" width="1080" height="1350" loading="lazy" decoding="async"></div>
+          <div class="art"><img src="work/weapon-snowman.webp" alt="Snowman bomb, close-up of the face" width="1080" height="1350" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="pair">
         <figure class="piece reveal">
           <div class="art viewer" data-model="models/necklace/necklace.glb" data-textures="models/necklace">
             <canvas aria-label="3D view of the Ram Dagger Pendant. Drag to spin, scroll to zoom."></canvas>
@@ -200,33 +230,45 @@
         <img src="requiem/eye.webp" alt="" width="160" height="160" loading="lazy" decoding="async">
         <div>
           <h2>Sound beyond <em>silence.</em></h2>
-          <p>Requiem is a music player I made for Windows. This is just a peek.</p>
+          <p>Requiem is a music player I made for Windows and Android. This is just a peek.</p>
         </div>
       </div>
       <div class="rq reveal" id="rq">
         <div class="rq-window" id="rq-window" role="tabpanel" aria-labelledby="rq-t0">
-          <video data-k="home" src="requiem/home.mp4" poster="requiem/home.webp" muted playsinline preload="none" aria-hidden="true"></video>
-          <video data-k="search" src="requiem/search.mp4" muted playsinline preload="none" aria-hidden="true"></video>
-          <video data-k="lyrics" src="requiem/lyrics.mp4" muted playsinline preload="none" aria-hidden="true"></video>
-          <video data-k="pit" src="requiem/pit.mp4" muted playsinline preload="none" aria-hidden="true"></video>
-          <video data-k="profile" src="requiem/profile.mp4" muted playsinline preload="none" aria-hidden="true"></video>
+          <video data-k="home" src="requiem/home.mp4?v=2" poster="requiem/home.webp?v=2" muted playsinline preload="none" aria-hidden="true"></video>
+          <video data-k="discover" src="requiem/discover.mp4?v=2" muted playsinline preload="none" aria-hidden="true"></video>
+          <video data-k="search" src="requiem/search.mp4?v=2" muted playsinline preload="none" aria-hidden="true"></video>
+          <video data-k="lyrics" src="requiem/lyrics.mp4?v=2" muted playsinline preload="none" aria-hidden="true"></video>
+          <video data-k="pit" src="requiem/pit.mp4?v=2" muted playsinline preload="none" aria-hidden="true"></video>
+          <video data-k="frames" src="requiem/frames.mp4?v=2" muted playsinline preload="none" aria-hidden="true"></video>
+          <video data-k="pets" src="requiem/pets.mp4?v=2" muted playsinline preload="none" aria-hidden="true"></video>
+          <video data-k="phone" src="requiem/phone.mp4?v=2" muted playsinline preload="none" aria-hidden="true"></video>
           <div class="rq-themes" data-k="themes"></div>
         </div>
         <div class="rq-side">
           <div class="rq-tabs" role="tablist" aria-label="Parts of Requiem">
-            <button type="button" role="tab" id="rq-t0" aria-controls="rq-window" aria-selected="true" data-k="home" data-text="Playlists, mixes and something new every day.">Library</button>
-            <button type="button" role="tab" id="rq-t1" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="search" data-text="Find any song, album or artist and play it right away.">Search</button>
-            <button type="button" role="tab" id="rq-t2" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="lyrics" data-text="Lyrics move with the song and can fill the whole window.">Lyrics</button>
-            <button type="button" role="tab" id="rq-t3" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="pit" data-text="Start a Pit and friends hear the same song at the same moment.">Pits</button>
-            <button type="button" role="tab" id="rq-t4" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="profile" data-text="Profiles with ready-made looks, or your own colors.">Profiles</button>
-            <button type="button" role="tab" id="rq-t5" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="themes" data-text="One app, many moods. Pick one:">Themes</button>
+            <button type="button" role="tab" id="rq-t0" aria-controls="rq-window" aria-selected="true" data-k="home" data-text="Your top artist, quick picks, mixes and playlists in one place.">Library</button>
+            <button type="button" role="tab" id="rq-t1" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="discover" data-text="Playlists other listeners made, scored by how well they match you.">Discover</button>
+            <button type="button" role="tab" id="rq-t2" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="search" data-text="Find a song, an album, an artist or a whole genre, like dream pop.">Search</button>
+            <button type="button" role="tab" id="rq-t3" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="lyrics" data-text="Lyrics move with the song and can fill the whole window.">Lyrics</button>
+            <button type="button" role="tab" id="rq-t4" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="pit" data-text="Start a Pit and friends hear the same song at the same moment. Everyone brings their pet.">Pits</button>
+            <button type="button" role="tab" id="rq-t5" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="frames" data-text="Roses, tentacles, chains, a garden or stars grow around your profile.">Frames</button>
+            <button type="button" role="tab" id="rq-t6" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="pets" data-text="A small cat, sheep or ram lives in the window. Pet it, or dye it any color.">Pets</button>
+            <button type="button" role="tab" id="rq-t7" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="phone" data-text="Its own app, made for a phone. Playlists and likes stay the same on both.">Android</button>
+            <button type="button" role="tab" id="rq-t8" aria-controls="rq-window" aria-selected="false" tabindex="-1" data-k="themes" data-text="One app, many moods. Pick one:">Themes</button>
           </div>
           <div class="rq-foot">
-            <p id="rq-text">Playlists, mixes and something new every day.</p>
+            <p id="rq-text">Your top artist, quick picks, mixes and playlists in one place.</p>
             <div class="rq-chips" id="rq-chips" role="group" aria-label="Theme" hidden></div>
           </div>
         </div>
       </div>
+      <dl class="rq-more reveal">
+        <div><dt>Brings your playlists</dt><dd>From Spotify, Apple Music, YouTube, Deezer, Tidal and more.</dd></div>
+        <div><dt>Plays your own files</dt><dd>MP3, FLAC, WAV, M4A, OGG and Opus, no internet needed.</dd></div>
+        <div><dt>On your taskbar</dt><dd>A small player that sits next to the clock.</dd></div>
+        <div><dt>On your Discord</dt><dd>Shows friends the song, and lets them join your Pit.</dd></div>
+      </dl>
       <p class="note">Demo profiles. Songs and covers belong to their artists.</p>
     </div></div>
   </section>
@@ -745,7 +787,7 @@
         if (themePane.children.length) return;
         themes.forEach(([file, name], i) => {
           const im = new Image();
-          im.src = 'requiem/theme-' + file + '.webp'; im.alt = 'Requiem in the ' + name + ' theme';
+          im.src = 'requiem/theme-' + file + '.webp?v=2'; im.alt = 'Requiem in the ' + name + ' theme';
           themePane.appendChild(im);
           const b = document.createElement('button');
           b.type = 'button'; b.textContent = name;
@@ -770,7 +812,7 @@
         tabs.forEach((t, n) => { t.setAttribute('aria-selected', n === i); t.tabIndex = n === i ? 0 : -1; });
         box.querySelector('.rq-window').setAttribute('aria-labelledby', tabs[i].id);
         if (isThemes) { buildThemes(); if (!pickedTheme) showTheme(0); }
-        else { if (!pane.poster) pane.poster = 'requiem/' + pane.dataset.k + '.webp'; pane.currentTime = 0; }
+        else { if (!pane.poster) pane.poster = 'requiem/' + pane.dataset.k + '.webp?v=2'; pane.currentTime = 0; }
         panes.forEach((p, n) => p.classList.toggle('on', n === i));
         chips.hidden = !isThemes;
         text.textContent = tabs[i].dataset.text;
